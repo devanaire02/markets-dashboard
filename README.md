@@ -18,6 +18,13 @@ The live page and data are at `https://devanaire02.github.io/markets-dashboard/`
 | `tests/` | Checks for the pipeline. They run before every refresh. |
 | `.github/workflows/refresh.yml` | The schedule: weekdays about 6:20 pm ET, and again about 6:17 am ET the next morning. |
 
+## Working on the page
+
+- Edit `src/dashboard.html` (and `pipeline/` for the data). Never edit `index.html`; the job rebuilds it.
+- Build a copy to look at: `python3 pipeline/build.py --page-only` (from `data.json`), or before live data exists: `python3 tests/make_sample_feed.py` then `python3 pipeline/build.py --page-only --feed tests/sample_data.json --out /tmp/preview.html`. A sample build says "Sample figures for layout only" on the page.
+- The page checks GitHub for newer data whenever a newer close should exist, keeps the newest copy in the browser, and always prefers real data over a sample, so an emailed copy keeps itself current.
+- Present mode (both tabs): **Present** or P to start; → / Space / Page Down next; ← / Page Up back; F or Esc for the full view.
+
 ## One-time setup
 
 1. **Get a free Tiingo key.** Sign up at tiingo.com with a personal email (the free plan is enough). Open your account page and copy the API token.

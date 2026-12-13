@@ -3,3 +3,5 @@ __pycache__/
 node_modules/
 *.pyc
 .env
+tests/sample_data.json
+docs/mockups/

@@ -43,6 +43,7 @@ FEED_VERSION = 1
 LONG_FROM = '2006-12-01'        # monthly history (range of outcomes) starts here
 SESSION_FINAL_HOUR_ET = 18      # same rule as the pages: a close is final after 6 pm ET
 PAGE_MARKER = '/*@FEED@*/null'  # where build_page() drops the data into src/dashboard.html
+FONTS_MARKER = '/*@FONTS@*/'     # where it drops the embedded fonts (src/fonts.css)
 USER_AGENT = 'aai-markets-feed (github.com/devanaire02/markets-dashboard)'
 
 
@@ -440,17 +441,22 @@ def encode_drawdowns(recs, universe, today, generated, session, fred, prev_dd):
     }
 
 
-def build_page(feed):
+def build_page(feed, out=None):
+    """src/dashboard.html + fonts + the day's data → one self-contained page (index.html by default)."""
     src = ROOT / 'src' / 'dashboard.html'
     if not src.exists() or not feed:
         return
     html = src.read_text(encoding='utf-8')
     if PAGE_MARKER not in html:
-        warn('src/dashboard.html has no feed marker; index.html not rebuilt')
+        warn('src/dashboard.html has no feed marker; page not rebuilt')
         return
+    fonts = ROOT / 'src' / 'fonts.css'
+    if FONTS_MARKER in html and fonts.exists():
+        html = html.replace(FONTS_MARKER, fonts.read_text(encoding='utf-8').strip(), 1)
     blob = json.dumps(feed, separators=(',', ':')).replace('</', '<\\/')
-    (ROOT / 'index.html').write_text(html.replace(PAGE_MARKER, blob, 1), encoding='utf-8')
-    log('  index.html rebuilt')
+    target = Path(out) if out else ROOT / 'index.html'
+    target.write_text(html.replace(PAGE_MARKER, blob, 1), encoding='utf-8')
+    log(f'  {target.name} rebuilt ({target.stat().st_size / 1024:.0f} KB)')
 
 
 def load_json(path, default=None):
@@ -470,6 +476,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--only', help='comma-separated tickers to pull (others keep their saved data)')
     ap.add_argument('--page-only', action='store_true', help='rebuild index.html from data.json and stop')
+    ap.add_argument('--feed', help='with --page-only: build from this feed file instead of data.json (e.g. the sample)')
+    ap.add_argument('--out', help='with --page-only: write the page here instead of index.html')
     args = ap.parse_args(argv)
 
     universe = load_json(ROOT / 'universe.json')
@@ -477,7 +485,7 @@ def main(argv=None):
     prev = load_json(ROOT / 'data.json')
     prev_dd = load_json(ROOT / 'drawdowns.json')
     if args.page_only:
-        build_page(prev)
+        build_page(load_json(args.feed) if args.feed else prev, args.out)
         return 0
 
     token = os.environ.get('TIINGO_API_KEY', '').strip()
