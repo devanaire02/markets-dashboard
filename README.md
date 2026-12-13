@@ -15,6 +15,7 @@ The live page and data are at `https://devanaire02.github.io/markets-dashboard/`
 | `long_history.json` | Monthly index returns from July 1926 to December 2007 for the Risk & return story's "Since 1926" view. Built by hand once; the job only copies it into the page. |
 | `index.html` | Built by the job once the page exists: the dashboard with that day's data inside it. Open it from the link, or save it and email it; it still works offline. |
 | `src/dashboard.html` | The page itself. Edit this, never `index.html`. |
+| `drawdowns.html` | The drawdowns and down-days tracker, published at `devanaire02.github.io/markets-dashboard/drawdowns.html`. A copy, not built by the job: the master is `market_drawdowns_and_down_days.html` in the Markets folder on Deejay's Mac. It reads `drawdowns.json` for the current year. |
 | `pipeline/build.py` | Pulls the data and writes the files above. |
 | `pipeline/long_history.py` | Builds `long_history.json` from public sources. Run it by hand (`python3 pipeline/long_history.py`) only to change the method; the history before 2007 doesn't change. |
 | `tests/` | Checks for the pipeline. They run before every refresh. |
@@ -25,6 +26,7 @@ The live page and data are at `https://devanaire02.github.io/markets-dashboard/`
 - Edit `src/dashboard.html` (and `pipeline/` for the data). Never edit `index.html`; the job rebuilds it. A push that changes the page but not the ticker lists or `pipeline/` rebuilds the page from the saved data in under a minute, without pulling prices.
 - Build a copy to look at: `python3 pipeline/build.py --page-only` (from `data.json`), or before live data exists: `python3 tests/make_sample_feed.py` then `python3 pipeline/build.py --page-only --feed tests/sample_data.json --out /tmp/preview.html`. A sample build says "Sample figures for layout only" on the page.
 - The page checks GitHub for newer data whenever a newer close should exist, keeps the newest copy in the browser, and always prefers real data over a sample, so an emailed copy keeps itself current.
+- The drawdowns tracker: edit `market_drawdowns_and_down_days.html` in the Markets folder, then copy it here as `drawdowns.html` and push. Pushing it alone doesn't run the job or pull prices; GitHub Pages republishes it in about a minute.
 - Present mode (both tabs): **Present** or P to start; → / Space / Page Down next; ← / Page Up back; F or Esc for the full view.
 
 ## One-time setup
