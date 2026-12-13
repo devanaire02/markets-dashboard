@@ -60,9 +60,13 @@ def daily_from(today):
     return f'{today.year - 6}-12-01'
 
 
+DRAWDOWNS_FROM = '2024-12-01'   # the Dec 1 before the first year the tracker doesn't have built in
+
+
 def drawdowns_from(today):
-    """drawdowns.json window: Dec 1 two calendar years back."""
-    return f'{today.year - 2}-12-01'
+    """drawdowns.json window start. Fixed, not rolling: the drawdowns tracker builds every finished year
+    after its built-in history from these bars, so a year must never drop out. Adds about 80 KB a year."""
+    return DRAWDOWNS_FROM
 
 
 def sig6(x):

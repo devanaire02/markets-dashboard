@@ -84,6 +84,13 @@ class FeedFiles(unittest.TestCase):
         for d, _, a in bars:                                      # same shape as the source's adjusted closes
             self.assertAlmostEqual(a / bars[-1][2], src[d] / rows[-1][2], places=5)
 
+    def test_drawdowns_window_keeps_finished_years(self):
+        # The tracker builds finished years from this file, so the start must not roll forward
+        for today in (dt.date(2026, 12, 12), dt.date(2028, 1, 5), dt.date(2031, 6, 1)):
+            self.assertEqual(build.drawdowns_from(today), '2024-12-01')
+        dd = build.encode_drawdowns(self.recs, self.universe, dt.date(2030, 1, 5), 'now', '2026-11-27', {}, None)
+        self.assertEqual(dd['from'], '2024-12-01')
+
     def test_ticker_list_dedupes_and_orders(self):
         uni = {'building_blocks': [{'ticker': 'VTI'}, {'ticker': 'SPY'}], 'benchmarks': [{'ticker': 'SPY'}, {'ticker': 'QQQ'}],
                'drawdowns': {'tickers': [{'ticker': 'BTC-USD', 'crypto': True}]}}

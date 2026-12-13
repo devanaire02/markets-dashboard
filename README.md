@@ -11,7 +11,7 @@ The live page and data are at `https://devanaire02.github.io/markets-dashboard/`
 | `universe.json` | The standing benchmark list, groups and the Risk / Return building blocks, plus the drawdowns tracker's tickers. |
 | `watchlist.json` | Your own extra tickers. Edit this one. |
 | `data.json` | Built by the job: daily closes and distributions for about six years, and monthly total returns back to 2007, for every ticker. |
-| `drawdowns.json` | Built by the job: a smaller window (Dec 1 two years back to the latest close) for the drawdowns tracker, plus FRED 5- and 10-year Treasury yields. |
+| `drawdowns.json` | Built by the job: a smaller window for the drawdowns tracker, from Dec 1, 2024 to the latest close. The start is fixed so finished years stay in the file: the tracker builds every year after its built-in history from them, plus FRED 5- and 10-year Treasury yields. |
 | `index.html` | Built by the job once the page exists: the dashboard with that day's data inside it. Open it from the link, or save it and email it; it still works offline. |
 | `src/dashboard.html` | The page itself. Edit this, never `index.html`. |
 | `pipeline/build.py` | Pulls the data and writes the files above. |
