@@ -8,7 +8,8 @@ watchlist.json, then writes:
   data.json       everything the Markets Dashboard needs (both tabs)
   drawdowns.json  a small rolling window for the drawdowns and down-days tracker
   index.html      the dashboard page with the day's data inside it
-                  (only once src/dashboard.html exists)
+                  (only once src/dashboard.html exists), plus long_history.json
+                  (monthly index history since 1926, built by pipeline/long_history.py)
 
 Run by .github/workflows/refresh.yml after each close and again the next
 morning. Prices come from Tiingo's official API (free key in TIINGO_API_KEY).
@@ -44,6 +45,7 @@ LONG_FROM = '2006-12-01'        # monthly history (range of outcomes) starts her
 SESSION_FINAL_HOUR_ET = 18      # same rule as the pages: a close is final after 6 pm ET
 PAGE_MARKER = '/*@FEED@*/null'  # where build_page() drops the data into src/dashboard.html
 FONTS_MARKER = '/*@FONTS@*/'     # where it drops the embedded fonts (src/fonts.css)
+LONG_MARKER = '/*@LONG@*/null'   # where it drops long_history.json (Risk & return, since 1926)
 USER_AGENT = 'aai-markets-feed (github.com/devanaire02/markets-dashboard)'
 
 
@@ -457,6 +459,9 @@ def build_page(feed, out=None):
     fonts = ROOT / 'src' / 'fonts.css'
     if FONTS_MARKER in html and fonts.exists():
         html = html.replace(FONTS_MARKER, fonts.read_text(encoding='utf-8').strip(), 1)
+    long_hist = load_json(ROOT / 'long_history.json')   # finished history, built by hand with pipeline/long_history.py
+    if LONG_MARKER in html and long_hist:
+        html = html.replace(LONG_MARKER, json.dumps(long_hist, separators=(',', ':')).replace('</', '<\\/'), 1)
     blob = json.dumps(feed, separators=(',', ':')).replace('</', '<\\/')
     target = Path(out) if out else ROOT / 'index.html'
     target.write_text(html.replace(PAGE_MARKER, blob, 1), encoding='utf-8')

@@ -99,5 +99,37 @@ class FeedFiles(unittest.TestCase):
         self.assertTrue(out[3]['crypto'])
 
 
+class LongHistory(unittest.TestCase):
+    """long_history.json: monthly index history since 1926 for the Risk & return tab (built by pipeline/long_history.py)."""
+
+    def setUp(self):
+        self.h = json.loads((build.ROOT / 'long_history.json').read_text(encoding='utf-8'))
+
+    def test_shape(self):
+        h = self.h
+        self.assertEqual(h['v'], 1)
+        self.assertEqual(h['start'], '1926-07')
+        self.assertGreaterEqual(h['end'], '2007-06')              # reaches the feed's monthly history, so the two join up
+        y0, m0, y1, m1 = int(h['start'][:4]), int(h['start'][5:]), int(h['end'][:4]), int(h['end'][5:])
+        n = (y1 - y0) * 12 + (m1 - m0) + 1
+        for k in ('us', 'intl', 'bond', 'cash'):
+            self.assertEqual(len(h[k]), n, k)
+
+    def test_values_are_plausible_monthly_percents(self):
+        h = self.h
+        for k, lo, hi in (('us', -35, 45), ('intl', -35, 45), ('bond', -10, 15), ('cash', -1, 2)):
+            self.assertTrue(all(lo < x < hi for x in h[k]), k)
+        self.assertEqual(h['intl'][:582], h['us'][:582])          # foreign stocks are U.S. stocks before 1975
+
+    def test_page_build_puts_it_inside(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / 'page.html'
+            build.build_page({'v': 1}, out=out)
+            html = out.read_text(encoding='utf-8')
+        self.assertNotIn(build.LONG_MARKER, html)
+        self.assertIn('"start":"1926-07"', html)
+
+
 if __name__ == '__main__':
     unittest.main()

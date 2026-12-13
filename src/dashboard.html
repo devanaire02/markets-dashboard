@@ -559,6 +559,8 @@ td.muted { color: var(--zero); }
 .rr-key span { display: inline-flex; align-items: center; gap: .38rem; }
 .rr-key i { width: .7rem; height: .7rem; border-radius: 2px; }
 .rr-wait { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: .95rem; min-height: 20rem; }
+.rr-src { margin: .75rem 0 0; font-size: .78rem; line-height: 1.45; color: var(--muted); max-width: 76rem; }
+.rr-src b { color: var(--ink); font-weight: 600; }
 .dnt { display: block; width: clamp(4.2rem, min(6.4vw, 11vh), 7.6rem); aspect-ratio: 1; border-radius: 50%; transition: box-shadow .35s ease; }
 .dnt svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .dnt path { transition: fill .5s ease; }
@@ -663,6 +665,7 @@ td.muted { color: var(--zero); }
   #viewRR .rr-story .headline { font-size: clamp(1.8rem, min(2.6vw + .5rem, 6.2vh), 3.8rem); }
   .rr-bar { margin: .7rem 0 .55rem; }
   .ride-pick { margin-bottom: .3rem; }
+  .rr-src { margin-top: .45rem; font-size: .72rem; }
   .ride-pick .dnt { width: clamp(3rem, min(5vw, 7.5vh), 6rem); }
   .ride-charts { min-height: 19rem; grid-template-rows: minmax(10.5rem, 1.75fr) minmax(7rem, 1fr); }
 }
@@ -794,11 +797,12 @@ td.muted { color: var(--zero); }
       </div>
     </div>
     <div class="rr-wait" id="rrWait" hidden><span><span class="spin"></span> Loading the monthly history&hellip;</span></div>
+    <p class="rr-src" id="rrSrc" hidden></p>
   </section>
 
   <aside class="figs rr-figs" aria-label="The selected mix">
     <div class="rr-selhead"><span class="rr-pd" id="rrPD"></span><div><div class="rr-sn" id="rrSN">&nbsp;</div><div class="rr-sm" id="rrSM">&nbsp;</div></div></div>
-    <div class="big"><span class="lbl">What $1,000,000 became</span><span class="num tnum" id="rrBig">—</span><span class="sub" id="rrBigSub">&nbsp;</span></div>
+    <div class="big"><span class="lbl" id="rrBigLbl">What $1,000,000 became</span><span class="num tnum" id="rrBig">—</span><span class="sub" id="rrBigSub">&nbsp;</span></div>
     <ul class="figs-list" id="rrFigs"></ul>
     <div class="rr-trade" id="rrTrade" hidden></div>
     <div class="rr-mini" id="rrMini" hidden></div>
@@ -975,6 +979,7 @@ td.muted { color: var(--zero); }
     20%, 50%, 70% and 100% stock follow widely used sample mixes (20/50/30, 50/40/10, 70/25/5 and all stock); 30%, 40%, 60% and 85% apply the same rules with interpolated bond and short-term weights.
     Range of outcomes uses monthly total returns for every rolling 1-, 3- and 5-year period since early 2007, or as far back as each holding goes; 3- and 5-year figures are per year.
     The trade-off and the ride at the top follow $1,000,000 in each mix from the first month all four building blocks have data, on month-end total-return values. The worst fall is the deepest drop from a month-end high to a later month-end low, so a drop inside a month could have been deeper.
+    Since 1926 uses index history until the funds’ own history begins in 2007: U.S. stocks are the CRSP value-weighted U.S. market and short-term is 1-month Treasury bills (Ibbotson Associates), both from the Kenneth R. French Data Library; foreign stocks are U.S. stocks before 1975 (no monthly foreign index reaches back further), then the library’s EAFE-weighted index of developed markets outside the U.S. (MSCI data to 2006); bonds are a 5-year Treasury note priced each month from Treasury yields (FRED from 1953, the NBER Macrohistory Database before, with long-term yields standing in before 1945, when no intermediate yields were published). Index returns carry no costs. On that history, the trade-off shows each mix’s compounded rate a year rather than dollars, and the ride uses a log scale.
     When the index mutual funds are selected, the mixes use same-index ETFs before the funds’ history begins. Fund and ETF returns are net of their expenses. Past performance is no guarantee of future results.</div>
   <div class="legal">Educational illustration · Not tax or investment advice · <span class="yr"></span></div>
 </footer>
@@ -995,6 +1000,7 @@ td.muted { color: var(--zero); }
    or personal relay, then saved in this browser.
    ════════════════════════════════════════════════════════════════ */
 const BUILT_FEED = /*@FEED@*/null;
+const LONG_HISTORY = /*@LONG@*/null;   // monthly index history since 1926 for the Risk & return story (long_history.json)
 const FEED_URLS = [
   ...(/github\.io$/.test(location.hostname) ? ['data.json'] : []),
   'https://devanaire02.github.io/markets-dashboard/data.json',
@@ -1946,7 +1952,7 @@ function loadPrefs() {
   if (!out.collapsed || typeof out.collapsed !== 'object') out.collapsed = {};
   if (!['12', '36', '60', 'all'].includes(out.range)) out.range = '12';
   if (!['ladder', 'ride'].includes(out.heroView)) out.heroView = 'ladder';
-  if (![0, 120, 60].includes(out.heroN)) out.heroN = 0;
+  if (![-1, 0, 120, 60].includes(out.heroN) || (out.heroN === -1 && !(LONG_HISTORY && LONG_HISTORY.v === 1))) out.heroN = 0;   // -1: since 1926 (runs before longHist() is defined)
   if (!MODELS.some(m => m.pct === out.heroSel)) out.heroSel = 70;
   return out;
 }
@@ -2884,15 +2890,33 @@ function monthlyMap(sym) {   // month → total return earned in that month
 function longSleevesLoading() {
   return Object.values(LONG_SLEEVES[state.prefs.blocks]).flat().some(s => { const f = state.fetch['m:' + s]; return f && f.status === 'loading'; });
 }
-// A mix's monthly returns: each sleeve from the first source (in preference order) that has that month; rebalanced monthly
-function mixMonthlySeries(m) {
-  const L = LONG_SLEEVES[state.prefs.blocks];
-  const key = 'mix|' + m.pct + '|' + state.prefs.blocks + '|' + Object.values(L).flat().map(x => x + ':' + ((state.monthly[x] || {}).stamp || '-')).join(',');
+// Since 1926: index history built into the page (long_history.json) for the months before the funds' own history
+let _longHist;
+function longHist() {
+  if (_longHist !== undefined) return _longHist;
+  const h = typeof LONG_HISTORY !== 'undefined' && LONG_HISTORY && LONG_HISTORY.v === 1 ? LONG_HISTORY : null;
+  if (!h) return (_longHist = null);
+  const maps = {};
+  for (const k of SLEEVES) {
+    const mp = new Map();
+    let y = +h.start.slice(0, 4), mo = +h.start.slice(5);
+    for (const r of h[k] || []) { mp.set(y + '-' + String(mo).padStart(2, '0'), r / 100); if (++mo > 12) { mo = 1; y++; } }
+    maps[k] = mp;
+  }
+  return (_longHist = { start: h.start, end: h.end, built: h.built, maps });
+}
+// A mix's monthly returns: each sleeve from the first source (in preference order) that has that month; rebalanced monthly.
+// long: the index history fills in the months before the funds' own history (since 1926).
+function mixMonthlySeries(m, long = false) {
+  const L = LONG_SLEEVES[state.prefs.blocks], H = long ? longHist() : null;
+  if (long && !H) return null;
+  const key = 'mix|' + m.pct + '|' + state.prefs.blocks + (H ? '|1926' : '') + '|' + Object.values(L).flat().map(x => x + ':' + ((state.monthly[x] || {}).stamp || '-')).join(',');
   if (state.memo.has(key)) return state.memo.get(key);
   const maps = {};
   for (const k of SLEEVES) maps[k] = L[k].map(monthlyMap).filter(Boolean);
   let out = null;
   if (SLEEVES.every(k => maps[k].length)) {
+    if (H) for (const k of SLEEVES) maps[k].push(H.maps[k]);   // the funds first, the index history only where they have no data
     const months = new Set();
     for (const k of SLEEVES) for (const mp of maps[k]) for (const mo of mp.keys()) months.add(mo);
     const arr = [];
@@ -3265,6 +3289,9 @@ function updateStatus() {
 const MIX_ON_PANEL = { us:'#ffffff', intl:'#8fb6ff', bond:'#8792c4', cash:'#4f5c9a' };   // the same sleeves on the deep panel
 const HERO_WINS = [0, 120, 60];                       // months: since the start, 10 years, 5 years
 const HERO_EPISODES = [['2008-10', '2009-02', '2008–09'], ['2020-02', '2020-03', '2020'], ['2022-01', '2022-09', '2022']];
+const HERO_EPISODES_LONG = [['1929-09', '1932-06', '1929–32'], ['1937-03', '1938-03', '1937–38'], ['1973-01', '1974-09', '1973–74'], ['2000-09', '2002-09', '2000–02'], ['2008-10', '2009-02', '2008–09'], ['2020-02', '2020-03', '2020']];
+const heroLong = () => state.prefs.heroN === -1;
+const ddFloor = () => heroLong() ? -0.9 : -0.6;   // one fixed worst-fall scale per history, so every mix is drawn to the same scale
 const hero = { wired: false, beat: null, shown: null, show: null, saved: null, len: 0, raf: 0, print: null };
 const ymPrev = ym => isoAddMonths(ym + '-15', -1).slice(0, 7);
 const ymLong = ym => isoToDate(ym + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -3273,7 +3300,7 @@ const mixName = m => m.pct === 100 ? 'All stock' : `${m.pct}% stock`;
 const mixTitle = m => mixName(m) + (m.name && m.pct !== 100 ? ` · ${m.name}` : '');
 const mixLine = m => SLEEVES.filter(k => m[k]).map(k => `${SLEEVE_LABEL[k]} ${m[k]}`).join(' · ');
 const yearsWord = n => { const h = Math.round(n / 6) / 2; return Number.isInteger(h) ? `${h} years` : `${Math.floor(h)}½ years`; };
-const money = v => v >= 0.995 ? '$' + v.toFixed(2) + 'M' : '$' + Math.round(v * 1000).toLocaleString('en-US') + ',000';
+const money = v => v >= 999.5 ? '$' + (v / 1000).toFixed(v >= 9995 ? 1 : 2) + 'B' : v >= 99.5 ? '$' + Math.round(v) + 'M' : v >= 0.995 ? '$' + v.toFixed(2) + 'M' : '$' + Math.round(v * 1000).toLocaleString('en-US') + ',000';
 const moneyD = d => '$' + (Math.abs(d) >= 0.995 ? Math.abs(d).toFixed(2) + 'M' : Math.round(Math.abs(d) * 1000) + 'k');
 const yrsMo = m => { const y = Math.floor(m / 12), r = m % 12; return y ? `${y} yr${y > 1 ? 's' : ''}${r ? ` ${r} mo` : ''}` : `${r} month${r === 1 ? '' : 's'}`; };
 const fallSize = v => fmtPctU(v).replace('−', '');     // a fall said as a size: "39.7%"
@@ -3282,11 +3309,11 @@ const modelOf = pct => MODELS.find(m => m.pct === pct);
 // One mix, one window: the path of $1, how far below its last high each month, the worst fall and its recovery
 const HERO_MEMO = new WeakMap();
 function heroRun(pct, n) {
-  const ser = mixMonthlySeries(modelOf(pct));
+  const long = n === -1, ser = mixMonthlySeries(modelOf(pct), long);
   if (!ser || ser.length < 24) return null;
   let e = HERO_MEMO.get(ser);
   if (!e) HERO_MEMO.set(ser, e = {});
-  const k = n && ser.length > n ? n : 0;
+  const k = !long && n && ser.length > n ? n : 0;
   if (e[k]) return e[k];
   const part = k ? ser.slice(-k) : ser, N = part.length;
   const lab = [ymPrev(part[0][0]), ...part.map(x => x[0])], v = [1], under = [0];
@@ -3301,7 +3328,7 @@ function heroRun(pct, n) {
   const mu = part.reduce((a, x) => a + x[1], 0) / N;
   const vol = Math.sqrt(part.reduce((a, x) => a + (x[1] - mu) ** 2, 0) / (N - 1)) * Math.sqrt(12);
   const r12 = rangeStats(part, 12), r60 = rangeStats(part, 60);
-  return (e[k] = { pct, n: k, N, v, lab, under, dd, vol, end: v[N], cagr: Math.pow(v[N], 12 / N) - 1,
+  return (e[k] = { pct, n: k, long, N, v, lab, under, dd, vol, end: v[N], cagr: Math.pow(v[N], 12 / N) - 1,
     neg12: r12.ok ? r12.neg : null, neg60: r60.ok && r60.count >= 24 ? r60.neg : null,
     below: under.slice(1).filter(x => x < -0.0001).length / N });
 }
@@ -3342,7 +3369,7 @@ function heroWire() {
   if (hero.wired) return;
   hero.wired = true;
   $('rrKey').innerHTML = SLEEVES.map(k => `<span><i style="background:${ALLOC_COLORS[k]}"></i>${SLEEVE_LABEL[k]}</span>`).join('');
-  let h = `<div class="lad-lab r1"><b>What $1M grew to</b>value at the end, with the $1M put in shaded light</div>
+  let h = `<div class="lad-lab r1" id="rrLadR1"></div>
     <div class="lad-lab r3"><b>Its worst fall</b>from a high to the low that followed</div>
     <div class="lad-base" id="rrBase"><i></i><span>$1M put in</span></div>`;
   MODELS.forEach((m, i) => {
@@ -3400,9 +3427,12 @@ function heroRender(draw, quiet) {
     ? 'The <em>growth</em> was there. So were the <span class="dn">drops</span> on the way to it.'
     : 'More stock grew <em>more money</em>, and <span class="dn">fell further</span> along the way.';
   $('rrViews').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === view));
-  const a0 = heroRun(100, 0), since = a0 ? 'Since ' + a0.lab[1].slice(0, 4) : 'Since 2007';
-  const wins = HERO_WINS.filter(n => !n || (a0 && a0.N > n));
-  $('rrWin').innerHTML = wins.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === state.prefs.heroN}">${n ? n / 12 + ' years' : since}</button>`).join('');
+  const a0 = heroRun(100, 0), since = a0 ? 'Since ' + a0.lab[1].slice(0, 4) : 'Since 2007', H = longHist();
+  const wins = [...(H ? [-1] : []), ...HERO_WINS.filter(n => !n || (a0 && a0.N > n))];
+  const winLab = n => n === -1 ? 'Since ' + H.start.slice(0, 4) : n ? n / 12 + ' years' : since;
+  $('rrWin').innerHTML = wins.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === state.prefs.heroN}"${n === -1 ? ' title="Index history back to 1926, then the same funds as the other periods"' : ''}>${winLab(n)}</button>`).join('');
+  $('rrSrc').hidden = !(ready && heroLong() && H);
+  if (!$('rrSrc').hidden) $('rrSrc').innerHTML = `<b>Since 1926:</b> index history until 2007, then the same funds; foreign stocks are U.S. stocks before 1975. Kenneth R. French Data Library, NBER and FRED, checked ${fmtDate(H.built)}. Method in the notes below.`;
   $('rrWait').hidden = ready;
   $('rrLadder').hidden = !ready || view !== 'ladder';
   $('rrRide').hidden = !ready || view !== 'ride';
@@ -3411,30 +3441,35 @@ function heroRender(draw, quiet) {
 }
 
 function ladderRender() {
-  const L = $('rrLadder'), R = heroRuns(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const L = $('rrLadder'), R = heroRuns(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, long = heroLong();
+  $('rrLadR1').innerHTML = long ? '<b>Earned a year</b>compounded, after every fall along the way' : '<b>What $1M grew to</b>value at the end, with the $1M put in shaded light';
   const parts = MODELS.map(m => ['top', 'mid', 'bot'].map(k => L.querySelector(`.lad-${k}[data-p="${m.pct}"]`)));
   MODELS.forEach((m, i) => {
     const a = R[i], [t, mid, bt] = parts[i], off = !!(hero.shown && !hero.shown.has(m.pct));
     [t, mid, bt].forEach(x => x.classList.toggle('hide', off));
-    t.querySelector('.lad-val b').textContent = money(a.end);
-    t.querySelector('.lad-val small').innerHTML = `<span>${fmtPct(a.cagr)}</span> <span>a year</span>`;
+    t.querySelector('.lad-val b').textContent = long ? fmtPctU(a.cagr) : money(a.end);
+    t.querySelector('.lad-val small').innerHTML = long ? '<span>a year</span>' : `<span>${fmtPct(a.cagr)}</span> <span>a year</span>`;
     bt.querySelector('.lad-val b').textContent = fmtPctU(a.dd.dd);
     bt.querySelector('.lad-val small').innerHTML = a.dd.dd < -0.0005 ? `<span>${ymApos(a.lab[a.dd.p])}–</span><span>${ymApos(a.lab[a.dd.t])}</span>` : '';
-    mid.setAttribute('aria-label', `${mixName(m)}: $1M grew to ${money(a.end)}; worst fall ${fmtPctU(a.dd.dd)}`);
+    mid.setAttribute('aria-label', `${mixName(m)}: ${long ? fmtPctU(a.cagr) + ' a year' : '$1M grew to ' + money(a.end)}; worst fall ${fmtPctU(a.dd.dd)}`);
   });
   // Bars are sized as a share of their row (less room for the tallest label), so they hold in any layout, print included
   const top = parts[0][0];
   const lt = (Math.max(...parts.map(x => x[0].querySelector('.lad-val').offsetHeight)) + 4) / rem + .45;
   const lb = (Math.max(...parts.map(x => x[2].querySelector('.lad-val').offsetHeight)) + 4) / rem + .45;
-  const maxEnd = Math.max(...R.map(a => a.end)), maxDD = Math.max(0.6, ...R.map(a => -a.dd.dd));
+  const val = a => long ? Math.max(0, a.cagr) : a.end;    // since 1926: bars show the rate a year (100 years of dollars would dwarf the low mixes)
+  const maxEnd = Math.max(...R.map(val)), maxDD = Math.max(-ddFloor(), ...R.map(a => -a.dd.dd));
   const up = f => `calc((100% - ${lt.toFixed(2)}rem) * ${f.toFixed(4)})`, dn = f => `calc((100% - ${lb.toFixed(2)}rem) * ${f.toFixed(4)})`;
-  $('rrBase').style.setProperty('--b', up(1 / maxEnd));
-  const baseY = top.offsetTop + top.clientHeight - (top.clientHeight - lt * rem) / maxEnd, lab1 = L.querySelector('.lad-lab.r1'), baseLab = $('rrBase').querySelector('span');
-  baseLab.style.visibility = lab1.offsetTop + lab1.offsetHeight + 6 > baseY - baseLab.offsetHeight - 4 ? 'hidden' : '';   // the row label already says it
+  $('rrBase').hidden = long;
+  if (!long) {
+    $('rrBase').style.setProperty('--b', up(1 / maxEnd));
+    const baseY = top.offsetTop + top.clientHeight - (top.clientHeight - lt * rem) / maxEnd, lab1 = L.querySelector('.lad-lab.r1'), baseLab = $('rrBase').querySelector('span');
+    baseLab.style.visibility = lab1.offsetTop + lab1.offsetHeight + 6 > baseY - baseLab.offsetHeight - 4 ? 'hidden' : '';   // the row label already says it
+  }
   MODELS.forEach((m, i) => {
-    const a = R[i], [t, , bt] = parts[i], fu = a.end / maxEnd, fd = -a.dd.dd / maxDD;
+    const a = R[i], [t, , bt] = parts[i], fu = val(a) / maxEnd, fd = -a.dd.dd / maxDD;
     t.querySelector('.lad-bar').style.height = up(fu);
-    t.querySelector('.lad-bar i').style.height = (100 / a.end) + '%';
+    t.querySelector('.lad-bar i').style.height = long ? '0%' : (100 / a.end) + '%';
     t.querySelector('.lad-val').style.bottom = `calc(${up(fu)} + .45rem)`;
     bt.querySelector('.lad-bar').style.height = dn(fd);
     bt.querySelector('.lad-val').style.top = `calc(${dn(fd)} + .45rem)`;
@@ -3447,40 +3482,59 @@ function rideGeom() {
   return { W, Hg: P ? P.Hg : gS.clientHeight, Hu: P ? P.Hu : $('rrRideU').clientHeight, ml, mr, X: i => ml + i / hero.len * (W - ml - mr) };
 }
 function rideRender(draw) {
-  const n = state.prefs.heroN, R = heroRuns(), sel = heroRun(state.prefs.heroSel, n), selM = modelOf(state.prefs.heroSel);
+  const n = state.prefs.heroN, long = n === -1, R = heroRuns(), sel = heroRun(state.prefs.heroSel, n), selM = modelOf(state.prefs.heroSel);
   hero.len = sel.N;
-  $('rrRideSub').textContent = sel.n ? `rebased to $1M at the start of ${ymLong(sel.lab[1])}` : `invested in ${ymLong(sel.lab[1])}`;
+  $('rrRideSub').textContent = (sel.n ? `rebased to $1M at the start of ${ymLong(sel.lab[1])}` : `invested in ${ymLong(sel.lab[1])}`) + (long ? ' · each line up is 10 times the one below' : '');
   $('rrPick').querySelectorAll('button').forEach(p => p.classList.toggle('is-sel', +p.dataset.p === state.prefs.heroSel));
   const { W, Hg, Hu, ml, mr, X } = rideGeom(); if (W < 60) return;
   const vis = p => !hero.show || hero.show.has(p);
   // Growth of $1M: every mix in grey, the selected mix in blue (one axis, dollars)
   const all = R.filter((a, k) => vis(MODELS[k].pct));
   const hi = Math.max(...all.map(a => Math.max(...a.v))), lo = Math.min(...all.map(a => Math.min(...a.v)));
-  const step = hi - lo > 2.4 ? 1 : hi - lo > 1.2 ? 0.5 : 0.25, y1 = Math.ceil(hi / step) * step, y0 = Math.min(1, Math.floor(lo / step) * step);
-  const mt = 30, mb = 24, Y = v => mt + (y1 - v) / (y1 - y0) * (Hg - mt - mb);
-  const fm = t => t === 0 ? '$0' : '$' + (+t.toFixed(2)) + 'M';
+  const mt = 30, mb = 24, ticks = [];
+  let Y, fm;
+  if (long) {   // since 1926: a log scale, so a century of compounding still shows every fall (each gridline is 10×)
+    const l0 = Math.log10(Math.min(lo, 1)) - 0.06, l1 = Math.log10(hi) + 0.04;
+    Y = v => mt + (l1 - Math.log10(v)) / (l1 - l0) * (Hg - mt - mb);
+    for (let p = Math.ceil(l0); p <= Math.floor(l1); p++) ticks.push(10 ** p);
+    fm = t => t < 1 ? '$' + Math.round(t * 1000) + 'k' : t < 1000 ? '$' + t + 'M' : '$' + t / 1000 + 'B';
+  } else {
+    const step = hi - lo > 2.4 ? 1 : hi - lo > 1.2 ? 0.5 : 0.25, y1 = Math.ceil(hi / step) * step, y0 = Math.min(1, Math.floor(lo / step) * step);
+    Y = v => mt + (y1 - v) / (y1 - y0) * (Hg - mt - mb);
+    for (let t = y0; t <= y1 + 1e-9; t += step) ticks.push(t);
+    fm = t => t === 0 ? '$0' : '$' + (+t.toFixed(2)) + 'M';
+  }
   let g = '';
-  for (let t = y0; t <= y1 + 1e-9; t += step) g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e9edf4"/><text x="${ml - 8}" y="${Y(t) + 4}" text-anchor="end">${fm(t)}</text>`;
+  for (const t of ticks) g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e9edf4"/><text x="${ml - 8}" y="${Y(t) + 4}" text-anchor="end">${fm(t)}</text>`;
   g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(1)}" y2="${Y(1)}" stroke="#8a93ab"/><text x="${W - mr + 12}" y="${Y(1) + 4}">$1M put in</text>`;
   const path = a => a.v.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
   R.forEach((a, k) => { const p = MODELS[k].pct; if (p !== state.prefs.heroSel && vis(p)) g += `<path class="ride-o" d="${path(a)}"/>`; });
-  for (const k of [0, 7]) { const p = MODELS[k].pct; if (p !== state.prefs.heroSel && vis(p)) g += `<text x="${X(hero.len) + 6}" y="${Y(R[k].end) + 4}">${p}%</text>`; }
+  for (const k of [0, 7]) { const p = MODELS[k].pct, y = Y(R[k].end); if (p !== state.prefs.heroSel && vis(p) && (y < Y(sel.end) - 22 || y > Y(sel.end) + 24)) g += `<text x="${X(hero.len) + 6}" y="${y + 4}">${p}%</text>`; }
   g += `<g class="ride-drawn"><path class="ride-s" d="${path(sel)}"/></g>`;
   g += `<g class="ride-late"><circle cx="${X(hero.len)}" cy="${Y(sel.end)}" r="4.5" fill="var(--up)"/><text class="end-v" x="${X(hero.len) + 9}" y="${Y(sel.end) - 3}">${money(sel.end)}</text><text x="${X(hero.len) + 9}" y="${Y(sel.end) + 13}">${mixName(selM)}</text></g>`;
   $('rrRideG').innerHTML = g; $('rrRideG').setAttribute('viewBox', `0 0 ${W} ${Hg}`);
-  // How far below its last high: a fixed −60% floor, so every mix is drawn to the same scale
-  const floor = -0.6, ut = 46, ub = 24, UY = d => ut + d / floor * (Hu - ut - ub);
+  // How far below its last high: a fixed floor (−60%, or −90% since 1926), so every mix is drawn to the same scale
+  const floor = ddFloor(), ut = 46, ub = 24, UY = d => ut + d / floor * (Hu - ut - ub);
   let u = '';
-  for (const t of [0, -0.2, -0.4, -0.6]) u += `<line x1="${ml}" x2="${W - mr + 8}" y1="${UY(t)}" y2="${UY(t)}" stroke="${t === 0 ? '#8a93ab' : '#e9edf4'}"/><text x="${ml - 8}" y="${UY(t) + 4}" text-anchor="end">${t === 0 ? 'At a high' : fmtPctU(t, 0)}</text>`;
-  const every = sel.N > 150 ? 2 : 1;
+  const tstep = (Hu - ut - ub) / (-floor / 0.2) < 20 ? 0.4 : 0.2, uticks = [];
+  for (let t = 0; t >= floor + 0.05; t -= tstep) uticks.push(+t.toFixed(2));
+  for (const t of uticks) u += `<line x1="${ml}" x2="${W - mr + 8}" y1="${UY(t)}" y2="${UY(t)}" stroke="${t === 0 ? '#8a93ab' : '#e9edf4'}"/><text x="${ml - 8}" y="${UY(t) + 4}" text-anchor="end">${t === 0 ? 'At a high' : fmtPctU(t, 0)}</text>`;
+  const every = sel.N > 600 ? 10 : sel.N > 150 ? 2 : 1;
   sel.lab.forEach((l, i) => { const y = +l.slice(0, 4) + 1; if (l.endsWith('-12') && y % every === 0) u += `<text x="${X(i)}" y="${Hu - 5}" text-anchor="middle">${y}</text>`; });
-  for (const [s, e, name] of HERO_EPISODES) { const i = sel.lab.indexOf(s), j = sel.lab.indexOf(e); if (i > 0 && j > 0) u += `<text x="${(X(i) + X(j)) / 2}" y="${ut - 8}" text-anchor="middle">${name}</text>`; }
+  let lastR = -1e9;
+  for (const [s, e, name] of long ? HERO_EPISODES_LONG : HERO_EPISODES) {
+    const i = sel.lab.indexOf(s), j = sel.lab.indexOf(e); if (i <= 0 || j <= 0) continue;
+    const cx = (X(i) + X(j)) / 2, half = name.length * 3.4;            // about half the label's width at this size
+    if (cx - half < lastR + 8) continue;                               // too close to the one before: leave it out
+    u += `<text x="${cx}" y="${ut - 8}" text-anchor="middle">${name}</text>`; lastR = cx + half;
+  }
   const pts = sel.under.map((d, i) => X(i).toFixed(1) + ' ' + UY(d).toFixed(1));
   u += `<g class="ride-drawn"><path class="ride-ua" d="M${X(0)} ${UY(0)}L${pts.join('L')}L${X(hero.len)} ${UY(0)}Z"/><path class="ride-ul" d="M${pts.join('L')}"/></g>`;
   const d = sel.dd;
   if (d.dd < -0.0005) {
     const tx = X(d.t), ty = UY(d.dd), right = tx < W * 0.62, ax = tx + (right ? 10 : -10), an = right ? 'start' : 'end';
-    u += `<g class="ride-late"><circle cx="${tx}" cy="${ty}" r="4" fill="var(--down)"/><text class="ann-v" x="${ax}" y="${ty + 5}" text-anchor="${an}">${fmtPctU(d.dd)}</text><text class="ann-t" x="${ax}" y="${ty + 21}" text-anchor="${an}">${monLbl(sel.lab[d.t])}${d.r ? ` · back to its high ${monLbl(sel.lab[d.r])}` : ' · not yet back to its high'}</text></g>`;
+    const ay = Math.min(ty + 5, Hu - ub - 18);                         // both lines stay above the year labels
+    u += `<g class="ride-late"><circle cx="${tx}" cy="${ty}" r="4" fill="var(--down)"/><text class="ann-v" x="${ax}" y="${ay}" text-anchor="${an}">${fmtPctU(d.dd)}</text><text class="ann-t" x="${ax}" y="${ay + 16}" text-anchor="${an}">${monLbl(sel.lab[d.t])}${d.r ? ` · back to its high ${monLbl(sel.lab[d.r])}` : ' · not yet back to its high'}</text></g>`;
   }
   $('rrRideU').innerHTML = u; $('rrRideU').setAttribute('viewBox', `0 0 ${W} ${Hu}`);
   // Present mode: the selected mix draws in from left to right, its labels follow
@@ -3513,23 +3567,24 @@ function rideHover(e) {
 
 // ── The deep panel ──
 function rideMini(a) {
-  const W = 400, H = 100, floor = -0.6, X = i => i / a.N * W, Y = d => 2 + d / floor * (H - 4);
+  const W = 400, H = 100, floor = ddFloor(), X = i => i / a.N * W, Y = d => 2 + d / floor * (H - 4);
   const pts = a.under.map((d, i) => X(i).toFixed(1) + ' ' + Y(d).toFixed(1)).join('L');
-  const grid = [-0.2, -0.4].map(t => `<line x1="0" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(255,255,255,.1)" vector-effect="non-scaling-stroke"/>`).join('');
+  const grid = (floor < -0.6 ? [-0.2, -0.4, -0.6, -0.8] : [-0.2, -0.4]).map(t => `<line x1="0" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(255,255,255,.1)" vector-effect="non-scaling-stroke"/>`).join('');
   return `<div class="rk"><span>Below its last high, month by month</span><span>deepest <b>${fmtPctU(a.dd.dd)}</b></span></div>
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}<path d="M0 ${Y(0)}L${pts}L${W} ${Y(0)}Z" fill="rgba(255,255,255,.09)"/><path d="M${pts}" fill="none" stroke="#ffa462" stroke-width="1.8" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.4)" vector-effect="non-scaling-stroke"/></svg>
-    <div class="ax"><span>${monLbl(a.lab[1])}</span><span>same −60% scale for every mix</span><span>${monLbl(a.lab[a.N])}</span></div>`;
+    <div class="ax"><span>${monLbl(a.lab[1])}</span><span>same ${fmtPctU(floor, 0)} scale for every mix</span><span>${monLbl(a.lab[a.N])}</span></div>`;
 }
 function heroPanel(ready) {
-  const b = hero.beat, view = state.prefs.heroView, intro = !!(b && b.intro), m = modelOf(state.prefs.heroSel);
+  const b = hero.beat, view = state.prefs.heroView, intro = !!(b && b.intro), m = modelOf(state.prefs.heroSel), long = heroLong();
   const a = ready ? heroRun(m.pct, state.prefs.heroN) : null;
+  $('rrBigLbl').textContent = long ? (intro ? 'Every mix starts in' : 'What it earned a year') : 'What $1,000,000 became';
   $('rrPD').innerHTML = intro ? '' : mixDonut(m, { dark: true, gap: '#1c2d78', small: true });
   $('rrPD').hidden = intro;
   $('rrSN').textContent = intro ? 'Eight mixes' : mixTitle(m);
   $('rrSM').textContent = intro ? '20% to 100% stock, the rest in bonds and short-term' : mixLine(m);
-  $('rrBig').textContent = !a ? '—' : intro ? '$1.00M' : money(a.end);
-  $('rrBigSub').textContent = !a ? '' : intro ? `invested ${a.n ? 'at the start of' : 'in'} ${ymLong(a.lab[1])}, the same for every mix`
-    : `${fmtPct(a.cagr)} a year since ${monLbl(a.lab[1])}` + (view === 'ride' ? ` · ${fmtPctU(a.below, 0)} of months below an earlier high` : '');
+  $('rrBig').textContent = !a ? '—' : intro ? (long ? a.lab[1].slice(0, 4) : '$1.00M') : long ? fmtPctU(a.cagr) : money(a.end);
+  $('rrBigSub').textContent = !a ? '' : intro ? (long ? `$1,000,000 each in ${ymLong(a.lab[1])}, through ${ymLong(a.lab[a.N])}: ${yearsWord(a.N)}` : `invested ${a.n ? 'at the start of' : 'in'} ${ymLong(a.lab[1])}, the same for every mix`)
+    : (long ? `a year, compounded, since ${monLbl(a.lab[1])}` : `${fmtPct(a.cagr)} a year since ${monLbl(a.lab[1])}`) + (view === 'ride' ? ` · ${fmtPctU(a.below, 0)} of months below an earlier high` : '');
   const quiet = !a || intro;
   $('rrFigs').hidden = $('rrTrade').hidden = quiet;
   $('rrMini').hidden = quiet || view !== 'ladder';
@@ -3539,8 +3594,10 @@ function heroPanel(ready) {
     $('rrFigs').innerHTML = `<li class="fig"><span class="v"><span class="${fell ? 'neg' : ''}">${fmtPctU(d.dd)}</span></span><span class="k">${fell ? `Worst fall, <b>${monLbl(a.lab[d.p])}</b> to <b>${monLbl(a.lab[d.t])}</b>. At the low, the $1M had become <b>${money(a.v[d.t])}</b>.${back}` : 'It never closed a month below an earlier high.'}</span></li>`
       + (a.neg12 == null ? '' : `<li class="fig"><span class="v">${fmtPctU(a.neg12, 0)}</span><span class="k">of 12-month stretches lost money${a.neg60 != null ? `, and <b>${fmtPctU(a.neg60, 0)}</b> of 5-year stretches` : ''}.</span></li>`);
     const i = MODELS.indexOf(m), o = MODELS[i === 0 ? 1 : i - 1], c = heroRun(o.pct, state.prefs.heroN);
-    const dEnd = c.end - a.end, dDD = (c.dd.dd - a.dd.dd) * 100;
-    $('rrTrade').innerHTML = `<span class="t">${i === 0 ? 'One step up' : 'One step down'}: ${mixName(o)}</span>${mixName(o)} ended at <b>${money(c.end)}</b>, <span class="${dEnd < 0 ? 'neg' : 'pos'}">${moneyD(dEnd)} ${dEnd < 0 ? 'less' : 'more'}</span>, and its worst fall was <b>${fmtPctU(c.dd.dd)}</b>, ${Math.abs(dDD).toFixed(1)} points ${dDD > 0 ? 'shallower' : 'deeper'}.`;
+    const dEnd = c.end - a.end, dDD = (c.dd.dd - a.dd.dd) * 100, dC = (c.cagr - a.cagr) * 100;
+    const got = long ? `earned <b>${fmtPctU(c.cagr)}</b> a year, <span class="${dC < 0 ? 'neg' : 'pos'}">${Math.abs(dC).toFixed(1)} points ${dC < 0 ? 'less' : 'more'}</span>`
+      : `ended at <b>${money(c.end)}</b>, <span class="${dEnd < 0 ? 'neg' : 'pos'}">${moneyD(dEnd)} ${dEnd < 0 ? 'less' : 'more'}</span>`;
+    $('rrTrade').innerHTML = `<span class="t">${i === 0 ? 'One step up' : 'One step down'}: ${mixName(o)}</span>${mixName(o)} ${got}, and its worst fall was <b>${fmtPctU(c.dd.dd)}</b>, ${Math.abs(dDD).toFixed(1)} points ${dDD > 0 ? 'shallower' : 'deeper'}.`;
     if (view === 'ladder') $('rrMini').innerHTML = rideMini(a);
   }
   let text = b ? b.text : '';
@@ -3548,6 +3605,7 @@ function heroPanel(ready) {
     const a20 = heroRun(20, state.prefs.heroN);
     text = view === 'ride'
       ? 'The top chart is the growth; the bottom one is what it took to get it. Every mix rose over time. The more stock, the deeper and longer the dips.'
+      : long ? `Every step toward stocks earned more a year and came with a deeper fall along the way. The steadiest mix still earned ${fmtPctU(a20.cagr)} a year.`
       : `Every step toward stocks ended with more money and came with a deeper fall along the way. The steadiest mix still grew to ${money(a20.end)}.`;
   }
   heroCaption(text);
@@ -3772,18 +3830,20 @@ function onData() {
 function beats() {
   ensureData();
   if (!heroReady()) return [];
-  const n = state.prefs.heroN, s = p => heroRun(p, n), a20 = s(20), a50 = s(50), a70 = s(70), a100 = s(100);
+  const n = state.prefs.heroN, long = n === -1, s = p => heroRun(p, n), a20 = s(20), a50 = s(50), a70 = s(70), a100 = s(100);
+  const got = a => long ? `${fmtPctU(a.cagr)} a year` : money(a.end);
   const eps = HERO_EPISODES.filter(([st, en]) => a100.lab.indexOf(st) > 0 && a100.lab.indexOf(en) > 0).map(x => x[2].slice(0, 4));
-  const thru = eps.length ? `, through ${eps.length > 1 ? eps.slice(0, -1).join(', ') + ' and ' + eps[eps.length - 1] : eps[0]}` : '';
+  const thru = long ? ', through the Depression, the 1970s, 2000–02, 2008 and 2020'
+    : eps.length ? `, through ${eps.length > 1 ? eps.slice(0, -1).join(', ') + ' and ' + eps[eps.length - 1] : eps[0]}` : '';
   const all = MODELS.map(m => m.pct);
   return [
     { view: 'ladder', intro: true, shown: [], sel: 20, text: `The same $1,000,000 over the same ${yearsWord(a100.N)}${thru}. Eight mixes, from 20% to 100% stock. Press → to begin.` },
-    { view: 'ladder', shown: [20], sel: 20, text: `The steadiest mix, 20% stock, grew to ${money(a20.end)}. Its worst fall along the way was ${fallSize(a20.dd.dd)}.` },
-    { view: 'ladder', shown: [20, 30, 40, 50], sel: 50, text: `Half in stocks: ${money(a50.end)}. The worst fall deepened to ${fallSize(a50.dd.dd)}.` },
-    { view: 'ladder', shown: [20, 30, 40, 50, 60, 70], sel: 70, text: `70% stock: ${money(a70.end)}, with a worst fall of ${fallSize(a70.dd.dd)}.` },
-    { view: 'ladder', shown: all, sel: 100, text: `All stock: ${money(a100.end)}, the most growth. At its low in ${monLbl(a100.lab[a100.dd.t])} it was down ${fallSize(a100.dd.dd)}: the $1M had become ${money(a100.v[a100.dd.t])}.` },
-    { view: 'ride', show: [20], sel: 20, draw: true, settle: 1700, text: `Now the ride, month by month. 20% stock climbed gently. Its deepest dip was ${fallSize(a20.dd.dd)}${a20.dd.r ? `, and it was back to its high by ${monLbl(a20.lab[a20.dd.r])}` : ''}.` },
-    { view: 'ride', show: [20, 100], sel: 100, draw: true, settle: 1700, text: `All stock ended at ${money(a100.end)}. But in ${monLbl(a100.lab[a100.dd.t])} it sat ${fallSize(a100.dd.dd)} below its high, and it ${a100.dd.r ? `took until ${monLbl(a100.lab[a100.dd.r])} to get back` : 'has not yet got back'}.` },
+    { view: 'ladder', shown: [20], sel: 20, text: `The steadiest mix, 20% stock, ${long ? 'earned' : 'grew to'} ${got(a20)}. Its worst fall along the way was ${fallSize(a20.dd.dd)}.` },
+    { view: 'ladder', shown: [20, 30, 40, 50], sel: 50, text: `Half in stocks: ${got(a50)}. The worst fall deepened to ${fallSize(a50.dd.dd)}.` },
+    { view: 'ladder', shown: [20, 30, 40, 50, 60, 70], sel: 70, text: `70% stock: ${got(a70)}, with a worst fall of ${fallSize(a70.dd.dd)}.` },
+    { view: 'ladder', shown: all, sel: 100, text: `All stock: ${got(a100)}, the most growth. At its low in ${monLbl(a100.lab[a100.dd.t])} it was down ${fallSize(a100.dd.dd)}: the $1M had become ${money(a100.v[a100.dd.t])}.` },
+    { view: 'ride', show: [20], sel: 20, draw: true, settle: 1700, text: `Now the ride, month by month${long ? ', on a scale where each line up is 10 times the one below' : ''}. 20% stock climbed gently. Its deepest dip was ${fallSize(a20.dd.dd)}${a20.dd.r ? `, and it was back to its high by ${monLbl(a20.lab[a20.dd.r])}` : ''}.` },
+    { view: 'ride', show: [20, 100], sel: 100, draw: true, settle: 1700, text: `All stock ${long ? `grew the most, ${got(a100)}` : `ended at ${money(a100.end)}`}. But in ${monLbl(a100.lab[a100.dd.t])} it sat ${fallSize(a100.dd.dd)} below its high, and it ${a100.dd.r ? `took until ${monLbl(a100.lab[a100.dd.r])} to get back` : 'has not yet got back'}.` },
     { view: 'ride', show: null, sel: 70, text: 'More stock bought more growth, and a rougher ride on the way to it. Where to stand is a choice between the two.' },
   ];
 }
