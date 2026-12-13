@@ -225,13 +225,7 @@ td.muted { color: var(--zero); }
 #viewRR .insight .cmp { background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.18) !important; color: var(--side-ink); }
 #viewRR .insight .cmp * { color: inherit; }
 #viewRR .insight .cmp .cmp-big, #viewRR .insight .cmp b { color: var(--pos-hi) !important; }
-.rr-present { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: .8rem 2rem; flex-wrap: wrap;
-  padding: .9rem var(--padx); background: linear-gradient(165deg, var(--side-b) 0%, var(--side-a) 80%); color: var(--side-ink); box-shadow: 0 6px 24px rgba(15,24,64,.25); }
-.rr-present .caption { flex: 1 1 36rem; min-height: 0; margin: 0; }
-.rr-present .stepper { margin: 0; }
-.rr-present .keys { flex-basis: auto; }
 #viewRR .rr-grid > *, #viewRR .card { transition: opacity .5s ease; }
-@media print { .rr-present, #rrPresent { display: none !important; } }
 /* ════════════════════════════════════════════════════════════════
    Risk / Return tab
    ════════════════════════════════════════════════════════════════ */
@@ -552,6 +546,139 @@ td.muted { color: var(--zero); }
 #viewRR .card.insight .cmp-big { color: var(--pos-hi); font-family: var(--ui); font-weight: 700; font-variation-settings: "wdth" 78; font-size: calc(36px * var(--rr-scale)); }
 #viewRR .card.insight .cmp-rows { border-top-color: rgba(255,255,255,.18); }
 #viewRR .card.insight .cmp-rows .r { color: var(--side-ink); }
+/* ════ Risk & return, top of the tab: the trade-off (ladder) and the ride ════ */
+.rr-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 26rem); gap: 0 clamp(1.5rem, 2.8vw, 3.5rem); padding-left: var(--padx); min-height: calc(100vh - 3.6rem); }
+.rr-story { padding: var(--pt) 0 1.4rem; min-width: 0; display: flex; flex-direction: column; }
+#viewRR .headline em { font-style: normal; color: var(--up); }
+#viewRR .headline .dn { color: var(--down); }
+.rr-bar { margin: clamp(1rem, 2.2vh, 1.7rem) 0 clamp(.7rem, 1.6vh, 1.3rem); }
+.rr-seg { display: inline-flex; gap: .15rem; background: #e9ecf3; border-radius: .55rem; padding: .18rem; }
+.rr-seg button { border: 0; background: none; padding: .3rem .72rem; border-radius: .42rem; font-size: .86rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.rr-seg button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(17,26,58,.12); }
+.rr-key { margin-left: auto; display: flex; gap: .3rem 1rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
+.rr-key span { display: inline-flex; align-items: center; gap: .38rem; }
+.rr-key i { width: .7rem; height: .7rem; border-radius: 2px; }
+.rr-wait { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: .95rem; min-height: 20rem; }
+.dnt { display: block; width: clamp(4.2rem, min(6.4vw, 11vh), 7.6rem); aspect-ratio: 1; border-radius: 50%; transition: box-shadow .35s ease; }
+.dnt svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dnt path { transition: fill .5s ease; }
+.dnt text { transition: fill .5s ease; }
+
+/* The trade-off: what $1M grew to above each mix, its worst fall below (two charts, one per measure) */
+.lad { position: relative; flex: 1; min-height: 26rem; display: grid; grid-template-columns: minmax(7rem, 10rem) repeat(8, minmax(0, 1fr)); grid-template-rows: minmax(10rem, 1.35fr) auto minmax(7rem, 1fr); column-gap: .35rem; }
+.lad-band { grid-row: 1 / 4; border-radius: .9rem; transition: background-color .35s ease; pointer-events: none; }
+.lad-band.is-sel { background: #e6ebf7; }
+.lad-lab { grid-column: 1; align-self: start; padding: .6rem .8rem 0 0; font-size: .86rem; color: var(--muted); line-height: 1.35; }
+.lad-lab b { display: block; font-size: 1rem; font-weight: 600; margin-bottom: .15rem; }
+.lad-lab.r1 { grid-row: 1; } .lad-lab.r1 b { color: var(--up); }
+.lad-lab.r3 { grid-row: 3; } .lad-lab.r3 b { color: var(--down); }
+.lad-top, .lad-bot { position: relative; cursor: pointer; }
+.lad-top { grid-row: 1; } .lad-bot { grid-row: 3; }
+.lad-mid { grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .7rem 0 .6rem; border: 0; background: none; cursor: pointer; color: inherit; }
+.lad-bar { position: absolute; left: 50%; width: min(46%, 4.4rem); transform: translateX(-50%); transition: height 1s var(--ease); }
+.lad-bar.up { bottom: 0; background: var(--up); border-radius: 4px 4px 0 0; overflow: hidden; }
+.lad-bar.up i { position: absolute; left: 0; right: 0; bottom: 0; background: #c8d5fb; transition: height 1s var(--ease); }
+.lad-bar.dn { top: 0; background: var(--down); border-radius: 0 0 4px 4px; }
+.lad-val { position: absolute; left: -.1rem; right: -.1rem; text-align: center; transition: bottom 1s var(--ease), top 1s var(--ease), opacity .5s ease .45s; }
+.lad-val b { display: block; white-space: nowrap; font-weight: 700; font-variation-settings: "wdth" 80; font-size: clamp(1.05rem, 1.15vw + .2rem, 1.75rem); line-height: 1.05; letter-spacing: -.01em; color: var(--ink); }
+.lad-val small { display: block; font-size: .74rem; line-height: 1.3; color: var(--muted); margin-top: .12rem; }
+.lad-val small span { display: inline-block; white-space: nowrap; }
+.lad-nm { font-size: .8rem; color: var(--muted); min-height: 1.1em; text-align: center; line-height: 1.2; transition: color .5s ease; }
+.lad-mid .dnt { max-width: 94%; }
+.lad-mid.is-sel .dnt { box-shadow: 0 0 0 3px #e6ebf7, 0 0 0 5.5px var(--up); }
+.lad-mid.is-sel .lad-nm { color: var(--ink); font-weight: 600; }
+.lad-top.hide .lad-val, .lad-bot.hide .lad-val { opacity: 0; transition-delay: 0s; }
+.lad-top.hide .lad-bar, .lad-bot.hide .lad-bar, .lad-top.hide .lad-bar i { height: 0 !important; }
+.lad-mid.hide { cursor: default; }
+.lad-mid.hide .dnt path { fill: #d9dde5; }
+.lad-mid.hide .dnt text { fill: #a3aabb !important; }
+.lad-mid.hide .lad-nm { color: #a3aabb; }
+.lad-base { grid-row: 1; grid-column: 1 / -1; position: relative; z-index: 1; pointer-events: none; --b: 30%; }
+.lad-base i { position: absolute; left: 0; right: 0; height: 1px; background: var(--zero); bottom: var(--b); transition: bottom 1s var(--ease); }
+.lad-base span { position: absolute; left: 0; bottom: calc(var(--b) + .3rem); font-size: .76rem; color: var(--muted); white-space: nowrap; transition: bottom 1s var(--ease); }
+
+/* The ride: the same $1M month by month, and how far below its last high it sat */
+.ride { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.ride-pick { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .4rem; margin: .1rem 0 .7rem; }
+.ride-pick button { border: 0; background: none; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .45rem 0 .4rem; border-radius: .8rem; transition: background-color .3s ease; }
+.ride-pick button:hover { background: #eceff6; }
+.ride-pick .dnt { width: clamp(3.6rem, min(5vw, 9vh), 6rem); max-width: 90%; }
+.ride-pick button.is-sel { background: #e6ebf7; }
+.ride-pick button.is-sel .dnt { box-shadow: 0 0 0 3px #e6ebf7, 0 0 0 5.5px var(--up); }
+.ride-pick button.is-sel .lad-nm { color: var(--ink); font-weight: 600; }
+.ride-charts { position: relative; flex: 1; display: grid; grid-template-rows: minmax(15rem, 1.75fr) minmax(9rem, 1fr); gap: .3rem; min-height: 27rem; }
+.ride-ch { position: relative; min-height: 0; }
+.ride-ch svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ride-ch svg text { font-size: .74rem; }
+.ride-t { position: absolute; left: 3.9rem; top: 0; font-size: .95rem; font-weight: 600; z-index: 2; pointer-events: none; }
+.ride-t span { font-weight: 400; color: var(--muted); font-size: .84rem; margin-left: .5rem; }
+.ride-o { fill: none; stroke: #c9cfdc; stroke-width: 1.3; }
+.ride-s { fill: none; stroke: var(--up); stroke-width: 2.6; stroke-linejoin: round; }
+.ride-ua { fill: #fbd9c3; }
+.ride-ul { fill: none; stroke: var(--down); stroke-width: 1.8; stroke-linejoin: round; }
+.ride-draw { transition: clip-path 1.4s var(--ease); }
+.ride-late { transition: opacity .5s ease 1.2s; }
+.ride-ch svg .end-v { fill: var(--ink); font-weight: 700; font-size: 1rem; }
+.ride-ch svg .ann-v { fill: var(--ink); font-weight: 700; font-size: .95rem; }
+.ride-ch svg .ann-t { fill: var(--ink); font-size: .78rem; }
+.ride-xh line { stroke: var(--ink); stroke-width: 1; opacity: .35; }
+.rr-tip { position: absolute; pointer-events: none; z-index: 5; background: var(--panel); border: 1px solid var(--rule); border-radius: .5rem; padding: .5rem .7rem; font-size: .84rem; line-height: 1.45; box-shadow: 0 6px 22px rgba(17,26,58,.12); white-space: nowrap; }
+.rr-tip b { font-weight: 600; } .rr-tip .u { color: var(--up); font-weight: 600; } .rr-tip .d { color: var(--down); font-weight: 600; }
+
+/* The deep panel: the selected mix */
+.rr-figs .rr-selhead { display: flex; align-items: center; gap: 1rem; }
+.rr-pd { flex: none; width: clamp(4.4rem, 5vw, 6rem); height: clamp(4.4rem, 5vw, 6rem); }
+.rr-pd svg { width: 100%; height: 100%; display: block; }
+.rr-sn { font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.rr-sm { color: var(--side-muted); font-size: .86rem; margin-top: .2rem; line-height: 1.4; }
+.rr-figs .big { cursor: default; }
+.rr-figs .big:hover { background: none; }
+.rr-figs .big .num { font-size: clamp(4rem, 5.6vw, 7.4rem); }
+.rr-figs .fig { cursor: default; }
+.rr-figs .fig:hover { background: none; }
+.rr-figs .fig .k b { color: var(--side-ink); font-weight: 600; }
+.rr-trade { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); border-radius: .7rem; padding: .8rem .95rem; font-size: .9rem; line-height: 1.45; color: var(--side-muted); }
+.rr-trade b { color: var(--side-ink); font-weight: 600; }
+.rr-trade .pos { color: var(--pos-hi); font-weight: 600; } .rr-trade .neg { color: var(--neg-hi); font-weight: 600; }
+.rr-trade .t { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .35rem; }
+.rr-mini .rk { display: flex; justify-content: space-between; gap: 1rem; color: var(--side-muted); font-size: .86rem; margin-bottom: .45rem; }
+.rr-mini .rk b { color: var(--neg-hi); font-weight: 600; }
+.rr-mini svg { display: block; width: 100%; height: clamp(4.6rem, 9vh, 8rem); }
+.rr-mini .ax { display: flex; justify-content: space-between; font-size: .74rem; color: var(--side-muted); margin-top: .3rem; }
+
+/* Below the story: the explorer (map, range of outcomes, detail, positions) */
+.rr-explore { border-top: 1px solid var(--rule); }
+.rr-h2 { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(1.6rem, 1.2vw + .9rem, 2.3rem); letter-spacing: -.015em; }
+.rr-sub { margin: .4rem 0 0; color: var(--muted); font-size: .92rem; }
+
+/* Shorter windows: keep the whole story on one screen (the panel drops its small chart, which the ride shows in full) */
+@media (max-height: 1100px) { .rr-figs .rr-mini { display: none !important; } }
+@media (max-height: 820px) {
+  .rr-figs { gap: .75rem; }
+  .rr-figs .big .num { font-size: clamp(3.4rem, min(5.6vw, 9vh), 7.4rem); }
+  .rr-figs > .status { display: none; }
+  .rr-figs .fig { padding-top: .3rem; padding-bottom: .3rem; }
+  .rr-figs .fig .v { font-size: clamp(1.5rem, 4.4vh, 2.6rem); }
+  .rr-pd { width: 3.8rem; height: 3.8rem; }
+  #viewRR .rr-story .headline { font-size: clamp(1.8rem, min(2.6vw + .5rem, 6.2vh), 3.8rem); }
+  .rr-bar { margin: .7rem 0 .55rem; }
+  .ride-pick { margin-bottom: .3rem; }
+  .ride-pick .dnt { width: clamp(3rem, min(5vw, 7.5vh), 6rem); }
+  .ride-charts { min-height: 19rem; grid-template-rows: minmax(10.5rem, 1.75fr) minmax(7rem, 1fr); }
+}
+@media (max-width: 1100px) { .rr-hero { grid-template-columns: minmax(0, 1fr); padding-right: var(--padx); } }
+@media print {
+  .rr-hero { grid-template-columns: minmax(0, 1fr) 19rem; min-height: 0; break-inside: avoid; }
+  .rr-seg, .rr-tip, .rr-figs .status, .rr-figs .rr-mini { display: none !important; }
+  .rr-story { padding-top: .6rem; padding-bottom: 0; }
+  .lad { height: 4.7in; flex: none; min-height: 0; }
+  .ride-charts { height: 3.9in; flex: none; min-height: 0; }
+  .rr-figs { gap: .55rem; padding: 1rem 1.15rem; }
+  .rr-figs .big .num { font-size: 3.6rem; }
+  .rr-figs .fig .v { font-size: 1.6rem; }
+  .rr-figs .caption { min-height: 0; font-size: 1rem; }
+  .rr-explore { break-before: page; }
+}
 </style>
 </head>
 <body>
@@ -644,25 +771,60 @@ td.muted { color: var(--zero); }
 <!-- ═══════════════════════ Risk & return ═══════════════════════ -->
 <div id="viewRR" hidden>
 
+<div class="rr-hero">
+  <section class="rr-story" id="rrStory" aria-labelledby="rrHeadline">
+    <p class="where" id="rrWhere">&nbsp;</p>
+    <h1 class="headline" id="rrHeadline">More stock grew <em>more money</em>, and <span class="dn">fell further</span> along the way.</h1>
+    <div class="mk-bar rr-bar">
+      <div class="views" id="rrViews" role="group" aria-label="Chart">
+        <button type="button" data-v="ladder" aria-pressed="true">The trade-off</button>
+        <button type="button" data-v="ride" aria-pressed="false">The ride</button>
+      </div>
+      <div class="rr-seg" id="rrWin" role="group" aria-label="Period"></div>
+      <button type="button" class="present-btn" id="rrPresent" aria-pressed="false" title="Walk a client through growth and risk: → next, ← back, F or Esc for the full view">Present</button>
+      <div class="rr-key" id="rrKey" aria-label="Mix colors"></div>
+    </div>
+    <div class="lad" id="rrLadder"></div>
+    <div class="ride" id="rrRide" hidden>
+      <div class="ride-pick" id="rrPick" role="group" aria-label="Pick a mix"></div>
+      <div class="ride-charts" id="rrRideCharts">
+        <div class="ride-ch"><div class="ride-t">What $1,000,000 became<span id="rrRideSub"></span></div><svg id="rrRideG" role="img" aria-label="Growth of $1,000,000 in each mix, month by month"></svg></div>
+        <div class="ride-ch"><div class="ride-t">How far below its last high<span>the drops along the way</span></div><svg id="rrRideU" role="img" aria-label="How far the selected mix sat below its last high, month by month"></svg></div>
+        <div class="rr-tip" id="rrRideTip" hidden></div>
+      </div>
+    </div>
+    <div class="rr-wait" id="rrWait" hidden><span><span class="spin"></span> Loading the monthly history&hellip;</span></div>
+  </section>
+
+  <aside class="figs rr-figs" aria-label="The selected mix">
+    <div class="rr-selhead"><span class="rr-pd" id="rrPD"></span><div><div class="rr-sn" id="rrSN">&nbsp;</div><div class="rr-sm" id="rrSM">&nbsp;</div></div></div>
+    <div class="big"><span class="lbl">What $1,000,000 became</span><span class="num tnum" id="rrBig">—</span><span class="sub" id="rrBigSub">&nbsp;</span></div>
+    <ul class="figs-list" id="rrFigs"></ul>
+    <div class="rr-trade" id="rrTrade" hidden></div>
+    <div class="rr-mini" id="rrMini" hidden></div>
+    <div class="note-slot">
+      <p class="caption" id="rrCaption" aria-live="polite"></p>
+      <div class="stepper" id="rrPresentBar" hidden>
+        <div class="dots" id="rrDots" aria-hidden="true"></div>
+        <button type="button" class="pbtn" id="rrBack">Back</button>
+        <button type="button" class="pbtn" id="rrNext">Next</button>
+        <button type="button" class="pbtn" id="rrAll">Full view</button>
+        <span class="keys">→ or Space next · ← back · F full view</span>
+      </div>
+    </div>
+    <p class="status">Click any mix to bring it forward. Every mix starts with the same $1M over the same months.</p>
+  </aside>
+</div>
+
+<section class="rr-explore" aria-labelledby="rrExploreTitle">
 <div class="rr-head">
-  <p class="where">Diversified mixes from 20% to 100% stock, set against any positions you pick</p>
-  <h1 class="headline">How much return came with how much risk</h1>
+  <h2 class="rr-h2" id="rrExploreTitle">Explore any period, against any position</h2>
+  <p class="rr-sub">The mixes on a risk-and-return map, the range of outcomes over rolling periods, and the detail behind both. Pick positions on the right.</p>
   <div class="rr-headbar">
     <div class="status-pill" id="statusPill"><span class="spin"></span>Loading&hellip;</div>
     <button class="btn" id="retryBtn" onclick="RiskReturn.retryFailed()" style="display:none;" title="Try the positions that didn't load again">&#x21bb; Retry</button>
-    <button type="button" class="present-btn" id="rrPresent" aria-pressed="false" title="Walk a client through risk and return: → next, ← back, F or Esc for the full view">Present</button>
     <button class="btn" onclick="window.print()">Print</button>
     <span class="asof">As of <span id="rrAsOfDate">&mdash;</span></span>
-  </div>
-</div>
-<div class="rr-present" id="rrPresentBar" hidden>
-  <p class="caption" id="rrCaption" aria-live="polite"></p>
-  <div class="stepper">
-    <div class="dots" id="rrDots" aria-hidden="true"></div>
-    <button type="button" class="pbtn" id="rrBack">Back</button>
-    <button type="button" class="pbtn" id="rrNext">Next</button>
-    <button type="button" class="pbtn" id="rrAll">Full view</button>
-    <span class="keys">→ next · ← back · F full view</span>
   </div>
 </div>
 
@@ -803,6 +965,7 @@ td.muted { color: var(--zero); }
   </div>
 
 </main>
+</section>
 <footer class="foot">
   <div class="src"><b>Sources and method.</b> Daily closes from the A.A.I. markets feed (see the Markets tab for the source and refresh time).
     All returns are total returns from dividend-adjusted closes, through the latest close in the feed. 1M, 3M, 6M, YTD and 1Y returns are cumulative; 3Y and 5Y are per year.
@@ -811,6 +974,7 @@ td.muted { color: var(--zero); }
     The diversified mixes are hypothetical and rebalanced monthly. Stocks are always split 70% U.S. / 30% international; bonds track the U.S. aggregate bond index and short-term the 1–3 month T-bill index.
     20%, 50%, 70% and 100% stock follow widely used sample mixes (20/50/30, 50/40/10, 70/25/5 and all stock); 30%, 40%, 60% and 85% apply the same rules with interpolated bond and short-term weights.
     Range of outcomes uses monthly total returns for every rolling 1-, 3- and 5-year period since early 2007, or as far back as each holding goes; 3- and 5-year figures are per year.
+    The trade-off and the ride at the top follow $1,000,000 in each mix from the first month all four building blocks have data, on month-end total-return values. The worst fall is the deepest drop from a month-end high to a later month-end low, so a drop inside a month could have been deeper.
     When the index mutual funds are selected, the mixes use same-index ETFs before the funds’ history begins. Fund and ETF returns are net of their expenses. Past performance is no guarantee of future results.</div>
   <div class="legal">Educational illustration · Not tax or investment advice · <span class="yr"></span></div>
 </footer>
@@ -1708,10 +1872,10 @@ const MODELS = [
 ];
 // Sequential blue ramp (light → dark as stock % rises); lightest step still clears 2:1 on white
 const MODEL_RAMP = ['#9db3f2', '#86a1ee', '#6f8fe9', '#587ce4', '#4169de', '#2f5fe0', '#2346b8', '#1a3590'];
-// Allocation colors (pies, bars, keys): navy U.S. stocks · sky intl · orange bonds · grey short-term
-const ALLOC_COLORS = { us:'#1a3590', intl:'#0e9fd8', bond:'#e5702a', cash:'#c3c9d8' };
+// Allocation colors (donuts, pies, bars, keys): stocks in blues, steadier sleeves in greys (orange stays for losses)
+const ALLOC_COLORS = { us:'#1f3f9e', intl:'#6f97f2', bond:'#7a7e8c', cash:'#b0b3bd' };
 const DOT_R = 9;     // position dot radius (px)
-const PIE_R = 12;    // mix pie radius (px)
+const PIE_R = 15;    // mix pie radius (px)
 const SLEEVES = ['us', 'intl', 'bond', 'cash'];
 const SLEEVE_LABEL = { us:'U.S. stocks', intl:'Intl stocks', bond:'Bonds', cash:'Short-term' };
 const BLOCKS = {
@@ -1767,6 +1931,7 @@ const DEFAULT_PREFS = {
   models: MODELS.map(m => m.pct),
   selected: ['d_sp500', 'd_ndx', 'd_agg'],
   colors: {}, labels: true, collapsed: {}, range: '12',
+  heroView: 'ladder', heroN: 0, heroSel: 70,
 };
 function loadPrefs() {
   const p = store.getJSON(RLS.prefs) || store.getJSON('aai_rr_v1_prefs') || {};
@@ -1780,6 +1945,9 @@ function loadPrefs() {
   if (!out.colors || typeof out.colors !== 'object') out.colors = {};
   if (!out.collapsed || typeof out.collapsed !== 'object') out.collapsed = {};
   if (!['12', '36', '60', 'all'].includes(out.range)) out.range = '12';
+  if (!['ladder', 'ride'].includes(out.heroView)) out.heroView = 'ladder';
+  if (![0, 120, 60].includes(out.heroN)) out.heroN = 0;
+  if (!MODELS.some(m => m.pct === out.heroSel)) out.heroSel = 70;
   return out;
 }
 const savePrefs = () => store.setJSON(RLS.prefs, state.prefs);
@@ -1871,7 +2039,7 @@ const LONG_SLEEVES = {
 function requiredMonthly() {
   const out = [];
   const add = s => { if (s && !out.includes(s)) out.push(s); };
-  if (state.prefs.models.length) Object.values(LONG_SLEEVES[state.prefs.blocks]).flat().forEach(add);
+  Object.values(LONG_SLEEVES[state.prefs.blocks]).flat().forEach(add);   // the story at the top always uses all eight mixes
   selectedItems().forEach(it => add(it.sym));
   return out;
 }
@@ -3092,6 +3260,299 @@ function updateStatus() {
   $('rrAsOfDate').textContent = state.session ? fmtDate(state.session) + ' close' : '—';
 }
 
+// ══ The story at the top of the tab: the trade-off (ladder) and the ride ══════
+// $1,000,000 in each of the eight mixes from the first month every sleeve has data, month-end total-return values.
+const MIX_ON_PANEL = { us:'#ffffff', intl:'#8fb6ff', bond:'#8792c4', cash:'#4f5c9a' };   // the same sleeves on the deep panel
+const HERO_WINS = [0, 120, 60];                       // months: since the start, 10 years, 5 years
+const HERO_EPISODES = [['2008-10', '2009-02', '2008–09'], ['2020-02', '2020-03', '2020'], ['2022-01', '2022-09', '2022']];
+const hero = { wired: false, beat: null, shown: null, show: null, saved: null, len: 0, raf: 0, print: null };
+const ymPrev = ym => isoAddMonths(ym + '-15', -1).slice(0, 7);
+const ymLong = ym => isoToDate(ym + '-15').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const ymApos = ym => monLbl(ym).replace(/ \d\d(\d\d)$/, ' ’$1');
+const mixName = m => m.pct === 100 ? 'All stock' : `${m.pct}% stock`;
+const mixTitle = m => mixName(m) + (m.name && m.pct !== 100 ? ` · ${m.name}` : '');
+const mixLine = m => SLEEVES.filter(k => m[k]).map(k => `${SLEEVE_LABEL[k]} ${m[k]}`).join(' · ');
+const yearsWord = n => { const h = Math.round(n / 6) / 2; return Number.isInteger(h) ? `${h} years` : `${Math.floor(h)}½ years`; };
+const money = v => v >= 0.995 ? '$' + v.toFixed(2) + 'M' : '$' + Math.round(v * 1000).toLocaleString('en-US') + ',000';
+const moneyD = d => '$' + (Math.abs(d) >= 0.995 ? Math.abs(d).toFixed(2) + 'M' : Math.round(Math.abs(d) * 1000) + 'k');
+const yrsMo = m => { const y = Math.floor(m / 12), r = m % 12; return y ? `${y} yr${y > 1 ? 's' : ''}${r ? ` ${r} mo` : ''}` : `${r} month${r === 1 ? '' : 's'}`; };
+const fallSize = v => fmtPctU(v).replace('−', '');     // a fall said as a size: "39.7%"
+const modelOf = pct => MODELS.find(m => m.pct === pct);
+
+// One mix, one window: the path of $1, how far below its last high each month, the worst fall and its recovery
+const HERO_MEMO = new WeakMap();
+function heroRun(pct, n) {
+  const ser = mixMonthlySeries(modelOf(pct));
+  if (!ser || ser.length < 24) return null;
+  let e = HERO_MEMO.get(ser);
+  if (!e) HERO_MEMO.set(ser, e = {});
+  const k = n && ser.length > n ? n : 0;
+  if (e[k]) return e[k];
+  const part = k ? ser.slice(-k) : ser, N = part.length;
+  const lab = [ymPrev(part[0][0]), ...part.map(x => x[0])], v = [1], under = [0];
+  for (const [, r] of part) v.push(v[v.length - 1] * (1 + r));
+  let peak = 1, pi = 0, dd = { dd: 0, p: 0, t: 0, r: null };
+  for (let i = 1; i <= N; i++) {
+    if (v[i] >= peak) { peak = v[i]; pi = i; }
+    const d = v[i] / peak - 1; under.push(d);
+    if (d < dd.dd) dd = { dd: d, p: pi, t: i, r: null };
+  }
+  if (dd.t) for (let i = dd.t; i <= N; i++) if (v[i] >= v[dd.p]) { dd.r = i; break; }
+  const mu = part.reduce((a, x) => a + x[1], 0) / N;
+  const vol = Math.sqrt(part.reduce((a, x) => a + (x[1] - mu) ** 2, 0) / (N - 1)) * Math.sqrt(12);
+  const r12 = rangeStats(part, 12), r60 = rangeStats(part, 60);
+  return (e[k] = { pct, n: k, N, v, lab, under, dd, vol, end: v[N], cagr: Math.pow(v[N], 12 / N) - 1,
+    neg12: r12.ok ? r12.neg : null, neg60: r60.ok && r60.count >= 24 ? r60.neg : null,
+    below: under.slice(1).filter(x => x < -0.0001).length / N });
+}
+const heroRuns = () => MODELS.map(m => heroRun(m.pct, state.prefs.heroN));
+const heroReady = () => heroRuns().every(Boolean);
+
+// A mix as a donut: stocks in blues, steadier sleeves in greys, surface-coloured gaps, the stock % in the middle
+function arcPath(R, r, a0, a1) {
+  const big = a1 - a0 > Math.PI ? 1 : 0, p = (rad, a) => (50 + rad * Math.cos(a)).toFixed(2) + ' ' + (50 + rad * Math.sin(a)).toFixed(2);
+  if (a1 - a0 >= 2 * Math.PI - 1e-6) return `M${p(R, a0)}A${R} ${R} 0 1 1 ${p(R, a0 + Math.PI)}A${R} ${R} 0 1 1 ${p(R, a0)}M${p(r, a0)}A${r} ${r} 0 1 0 ${p(r, a0 + Math.PI)}A${r} ${r} 0 1 0 ${p(r, a0)}Z`;
+  return `M${p(R, a0)}A${R} ${R} 0 ${big} 1 ${p(R, a1)}L${p(r, a1)}A${r} ${r} 0 ${big} 0 ${p(r, a0)}Z`;
+}
+function mixDonut(m, o = {}) {
+  const cols = o.dark ? MIX_ON_PANEL : ALLOC_COLORS, gap = o.gap || '#f4f6fa', R = 49, r = 34;
+  let a = -Math.PI / 2, g = '';
+  for (const k of SLEEVES) { if (!m[k]) continue; const b = a + m[k] / 100 * 2 * Math.PI; g += `<path d="${arcPath(R, r, a, b)}" fill="${cols[k]}" stroke="${gap}" stroke-width="1.6" fill-rule="evenodd"/>`; a = b; }
+  const ink = o.dark ? '#ffffff' : '#111a3a', sub = o.dark ? '#aebae0' : '#5d6784';
+  const label = o.small ? `<text x="50" y="57" text-anchor="middle" style="fill:${ink};font-weight:700;font-variation-settings:'wdth' 78;font-size:25px">${m.pct}%</text>`
+    : `<text x="50" y="53" text-anchor="middle" style="fill:${ink};font-weight:700;font-variation-settings:'wdth' 78;font-size:23px">${m.pct}%</text><text x="50" y="68" text-anchor="middle" style="fill:${sub};font-size:11.5px">stock</text>`;
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${m.pct}% stock: ${esc(mixLine(m))}">${g}${label}</svg>`;
+}
+
+function heroWhere() {
+  const a = heroRun(100, state.prefs.heroN);
+  if (!a) return 'Eight diversified mixes, 20% to 100% stock';
+  return `Eight diversified mixes, 20% to 100% stock · $1,000,000 invested ${a.n ? 'at the start of ' + ymLong(a.lab[1]) : 'in ' + ymLong(a.lab[1])} · total return through ${ymLong(a.lab[a.N])} (${yearsWord(a.N)})`;
+}
+function heroCaption(text) {
+  const el = $('rrCaption');
+  if (el.textContent === text) return;
+  if (reducedMotion() || !el.textContent) { el.textContent = text; return; }
+  el.classList.add('fade');
+  setTimeout(() => { el.textContent = text; el.classList.remove('fade'); }, 180);
+}
+
+// ── Build once ──
+function heroWire() {
+  if (hero.wired) return;
+  hero.wired = true;
+  $('rrKey').innerHTML = SLEEVES.map(k => `<span><i style="background:${ALLOC_COLORS[k]}"></i>${SLEEVE_LABEL[k]}</span>`).join('');
+  let h = `<div class="lad-lab r1"><b>What $1M grew to</b>value at the end, with the $1M put in shaded light</div>
+    <div class="lad-lab r3"><b>Its worst fall</b>from a high to the low that followed</div>
+    <div class="lad-base" id="rrBase"><i></i><span>$1M put in</span></div>`;
+  MODELS.forEach((m, i) => {
+    const c = `grid-column:${i + 2}`;
+    h += `<div class="lad-band" data-p="${m.pct}" style="${c}"></div>
+      <div class="lad-top" data-p="${m.pct}" style="${c}"><div class="lad-bar up"><i></i></div><div class="lad-val"><b></b><small></small></div></div>
+      <button type="button" class="lad-mid" data-p="${m.pct}" style="${c}" aria-label="${mixName(m)}"><span class="dnt">${mixDonut(m)}</span><span class="lad-nm">${m.name || '&nbsp;'}</span></button>
+      <div class="lad-bot" data-p="${m.pct}" style="${c}"><div class="lad-bar dn"></div><div class="lad-val"><b></b><small></small></div></div>`;
+  });
+  $('rrLadder').innerHTML = h;
+  $('rrPick').innerHTML = MODELS.map(m => `<button type="button" data-p="${m.pct}" aria-label="${mixName(m)}"><span class="dnt">${mixDonut(m)}</span><span class="lad-nm">${m.name || '&nbsp;'}</span></button>`).join('');
+  const pick = e => {
+    const el = e.target.closest('[data-p]'); if (!el) return;
+    const p = +el.dataset.p;
+    if (hero.shown && !hero.shown.has(p)) return;          // not on stage yet in present mode
+    state.prefs.heroSel = p; if (!hero.beat) savePrefs(); heroRender(false);
+  };
+  $('rrLadder').addEventListener('click', pick);
+  $('rrPick').addEventListener('click', pick);
+  $('rrViews').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || PRES.rr && PRES.rr.on) return;
+    state.prefs.heroView = b.dataset.v; savePrefs(); heroRender(false);
+  });
+  $('rrWin').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || PRES.rr && PRES.rr.on) return;
+    state.prefs.heroN = +b.dataset.n; savePrefs(); heroRender(false);
+  });
+  // Printing: draw the ride at about its printed size (a landscape page), then back to the screen size
+  addEventListener('beforeprint', () => {
+    if ($('viewRR').hidden || state.prefs.heroView !== 'ride' || !heroReady()) return;
+    hero.print = { W: 660, Hg: 236, Hu: 135 }; rideRender(false);
+  });
+  addEventListener('afterprint', () => { if (!hero.print) return; hero.print = null; rideRender(false); });
+  const charts = $('rrRideCharts');
+  charts.addEventListener('pointermove', rideHover);
+  charts.addEventListener('pointerleave', () => { $('rrRideTip').hidden = true; charts.querySelectorAll('.ride-xh').forEach(x => x.remove()); });
+  if (window.ResizeObserver) {
+    let last = '';
+    new ResizeObserver(() => {
+      const s = $('rrStory'); if (!s || $('viewRR').hidden) return;
+      const k = s.clientWidth + 'x' + s.clientHeight; if (k === last) return; last = k;
+      cancelAnimationFrame(hero.raf); hero.raf = requestAnimationFrame(() => heroRender(false, true));
+    }).observe($('rrStory'));
+  }
+}
+
+// ── Render ──
+function heroRender(draw, quiet) {
+  if (!hero.wired) return;
+  const view = state.prefs.heroView, b = hero.beat, ready = heroReady();
+  hero.shown = b && b.view === 'ladder' ? new Set(b.shown) : null;
+  hero.show = b && b.view === 'ride' && b.show ? new Set(b.show) : null;
+  $('rrWhere').textContent = heroWhere();
+  $('rrHeadline').innerHTML = view === 'ride'
+    ? 'The <em>growth</em> was there. So were the <span class="dn">drops</span> on the way to it.'
+    : 'More stock grew <em>more money</em>, and <span class="dn">fell further</span> along the way.';
+  $('rrViews').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === view));
+  const a0 = heroRun(100, 0), since = a0 ? 'Since ' + a0.lab[1].slice(0, 4) : 'Since 2007';
+  const wins = HERO_WINS.filter(n => !n || (a0 && a0.N > n));
+  $('rrWin').innerHTML = wins.map(n => `<button type="button" data-n="${n}" aria-pressed="${n === state.prefs.heroN}">${n ? n / 12 + ' years' : since}</button>`).join('');
+  $('rrWait').hidden = ready;
+  $('rrLadder').hidden = !ready || view !== 'ladder';
+  $('rrRide').hidden = !ready || view !== 'ride';
+  if (ready) { if (view === 'ladder') ladderRender(); else rideRender(draw); }
+  heroPanel(ready);
+}
+
+function ladderRender() {
+  const L = $('rrLadder'), R = heroRuns(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const parts = MODELS.map(m => ['top', 'mid', 'bot'].map(k => L.querySelector(`.lad-${k}[data-p="${m.pct}"]`)));
+  MODELS.forEach((m, i) => {
+    const a = R[i], [t, mid, bt] = parts[i], off = !!(hero.shown && !hero.shown.has(m.pct));
+    [t, mid, bt].forEach(x => x.classList.toggle('hide', off));
+    t.querySelector('.lad-val b').textContent = money(a.end);
+    t.querySelector('.lad-val small').innerHTML = `<span>${fmtPct(a.cagr)}</span> <span>a year</span>`;
+    bt.querySelector('.lad-val b').textContent = fmtPctU(a.dd.dd);
+    bt.querySelector('.lad-val small').innerHTML = a.dd.dd < -0.0005 ? `<span>${ymApos(a.lab[a.dd.p])}–</span><span>${ymApos(a.lab[a.dd.t])}</span>` : '';
+    mid.setAttribute('aria-label', `${mixName(m)}: $1M grew to ${money(a.end)}; worst fall ${fmtPctU(a.dd.dd)}`);
+  });
+  // Bars are sized as a share of their row (less room for the tallest label), so they hold in any layout, print included
+  const top = parts[0][0];
+  const lt = (Math.max(...parts.map(x => x[0].querySelector('.lad-val').offsetHeight)) + 4) / rem + .45;
+  const lb = (Math.max(...parts.map(x => x[2].querySelector('.lad-val').offsetHeight)) + 4) / rem + .45;
+  const maxEnd = Math.max(...R.map(a => a.end)), maxDD = Math.max(0.6, ...R.map(a => -a.dd.dd));
+  const up = f => `calc((100% - ${lt.toFixed(2)}rem) * ${f.toFixed(4)})`, dn = f => `calc((100% - ${lb.toFixed(2)}rem) * ${f.toFixed(4)})`;
+  $('rrBase').style.setProperty('--b', up(1 / maxEnd));
+  const baseY = top.offsetTop + top.clientHeight - (top.clientHeight - lt * rem) / maxEnd, lab1 = L.querySelector('.lad-lab.r1'), baseLab = $('rrBase').querySelector('span');
+  baseLab.style.visibility = lab1.offsetTop + lab1.offsetHeight + 6 > baseY - baseLab.offsetHeight - 4 ? 'hidden' : '';   // the row label already says it
+  MODELS.forEach((m, i) => {
+    const a = R[i], [t, , bt] = parts[i], fu = a.end / maxEnd, fd = -a.dd.dd / maxDD;
+    t.querySelector('.lad-bar').style.height = up(fu);
+    t.querySelector('.lad-bar i').style.height = (100 / a.end) + '%';
+    t.querySelector('.lad-val').style.bottom = `calc(${up(fu)} + .45rem)`;
+    bt.querySelector('.lad-bar').style.height = dn(fd);
+    bt.querySelector('.lad-val').style.top = `calc(${dn(fd)} + .45rem)`;
+  });
+  const sel = state.prefs.heroSel, selOn = !(hero.shown && !hero.shown.has(sel));
+  L.querySelectorAll('[data-p]').forEach(el => el.classList.toggle('is-sel', selOn && +el.dataset.p === sel));
+}
+function rideGeom() {
+  const P = hero.print, gS = $('rrRideG'), W = P ? P.W : gS.clientWidth, ml = 58, mr = 96;
+  return { W, Hg: P ? P.Hg : gS.clientHeight, Hu: P ? P.Hu : $('rrRideU').clientHeight, ml, mr, X: i => ml + i / hero.len * (W - ml - mr) };
+}
+function rideRender(draw) {
+  const n = state.prefs.heroN, R = heroRuns(), sel = heroRun(state.prefs.heroSel, n), selM = modelOf(state.prefs.heroSel);
+  hero.len = sel.N;
+  $('rrRideSub').textContent = sel.n ? `rebased to $1M at the start of ${ymLong(sel.lab[1])}` : `invested in ${ymLong(sel.lab[1])}`;
+  $('rrPick').querySelectorAll('button').forEach(p => p.classList.toggle('is-sel', +p.dataset.p === state.prefs.heroSel));
+  const { W, Hg, Hu, ml, mr, X } = rideGeom(); if (W < 60) return;
+  const vis = p => !hero.show || hero.show.has(p);
+  // Growth of $1M: every mix in grey, the selected mix in blue (one axis, dollars)
+  const all = R.filter((a, k) => vis(MODELS[k].pct));
+  const hi = Math.max(...all.map(a => Math.max(...a.v))), lo = Math.min(...all.map(a => Math.min(...a.v)));
+  const step = hi - lo > 2.4 ? 1 : hi - lo > 1.2 ? 0.5 : 0.25, y1 = Math.ceil(hi / step) * step, y0 = Math.min(1, Math.floor(lo / step) * step);
+  const mt = 30, mb = 24, Y = v => mt + (y1 - v) / (y1 - y0) * (Hg - mt - mb);
+  const fm = t => t === 0 ? '$0' : '$' + (+t.toFixed(2)) + 'M';
+  let g = '';
+  for (let t = y0; t <= y1 + 1e-9; t += step) g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e9edf4"/><text x="${ml - 8}" y="${Y(t) + 4}" text-anchor="end">${fm(t)}</text>`;
+  g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(1)}" y2="${Y(1)}" stroke="#8a93ab"/><text x="${W - mr + 12}" y="${Y(1) + 4}">$1M put in</text>`;
+  const path = a => a.v.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+  R.forEach((a, k) => { const p = MODELS[k].pct; if (p !== state.prefs.heroSel && vis(p)) g += `<path class="ride-o" d="${path(a)}"/>`; });
+  for (const k of [0, 7]) { const p = MODELS[k].pct; if (p !== state.prefs.heroSel && vis(p)) g += `<text x="${X(hero.len) + 6}" y="${Y(R[k].end) + 4}">${p}%</text>`; }
+  g += `<g class="ride-drawn"><path class="ride-s" d="${path(sel)}"/></g>`;
+  g += `<g class="ride-late"><circle cx="${X(hero.len)}" cy="${Y(sel.end)}" r="4.5" fill="var(--up)"/><text class="end-v" x="${X(hero.len) + 9}" y="${Y(sel.end) - 3}">${money(sel.end)}</text><text x="${X(hero.len) + 9}" y="${Y(sel.end) + 13}">${mixName(selM)}</text></g>`;
+  $('rrRideG').innerHTML = g; $('rrRideG').setAttribute('viewBox', `0 0 ${W} ${Hg}`);
+  // How far below its last high: a fixed −60% floor, so every mix is drawn to the same scale
+  const floor = -0.6, ut = 46, ub = 24, UY = d => ut + d / floor * (Hu - ut - ub);
+  let u = '';
+  for (const t of [0, -0.2, -0.4, -0.6]) u += `<line x1="${ml}" x2="${W - mr + 8}" y1="${UY(t)}" y2="${UY(t)}" stroke="${t === 0 ? '#8a93ab' : '#e9edf4'}"/><text x="${ml - 8}" y="${UY(t) + 4}" text-anchor="end">${t === 0 ? 'At a high' : fmtPctU(t, 0)}</text>`;
+  const every = sel.N > 150 ? 2 : 1;
+  sel.lab.forEach((l, i) => { const y = +l.slice(0, 4) + 1; if (l.endsWith('-12') && y % every === 0) u += `<text x="${X(i)}" y="${Hu - 5}" text-anchor="middle">${y}</text>`; });
+  for (const [s, e, name] of HERO_EPISODES) { const i = sel.lab.indexOf(s), j = sel.lab.indexOf(e); if (i > 0 && j > 0) u += `<text x="${(X(i) + X(j)) / 2}" y="${ut - 8}" text-anchor="middle">${name}</text>`; }
+  const pts = sel.under.map((d, i) => X(i).toFixed(1) + ' ' + UY(d).toFixed(1));
+  u += `<g class="ride-drawn"><path class="ride-ua" d="M${X(0)} ${UY(0)}L${pts.join('L')}L${X(hero.len)} ${UY(0)}Z"/><path class="ride-ul" d="M${pts.join('L')}"/></g>`;
+  const d = sel.dd;
+  if (d.dd < -0.0005) {
+    const tx = X(d.t), ty = UY(d.dd), right = tx < W * 0.62, ax = tx + (right ? 10 : -10), an = right ? 'start' : 'end';
+    u += `<g class="ride-late"><circle cx="${tx}" cy="${ty}" r="4" fill="var(--down)"/><text class="ann-v" x="${ax}" y="${ty + 5}" text-anchor="${an}">${fmtPctU(d.dd)}</text><text class="ann-t" x="${ax}" y="${ty + 21}" text-anchor="${an}">${monLbl(sel.lab[d.t])}${d.r ? ` · back to its high ${monLbl(sel.lab[d.r])}` : ' · not yet back to its high'}</text></g>`;
+  }
+  $('rrRideU').innerHTML = u; $('rrRideU').setAttribute('viewBox', `0 0 ${W} ${Hu}`);
+  // Present mode: the selected mix draws in from left to right, its labels follow
+  const drawn = document.querySelectorAll('#rrRide .ride-drawn'), late = document.querySelectorAll('#rrRide .ride-late');
+  if (draw && !reducedMotion()) {
+    drawn.forEach(x => { x.style.transition = 'none'; x.style.clipPath = 'inset(-10px 100% -10px 0)'; });
+    late.forEach(x => { x.style.transition = 'none'; x.style.opacity = 0; });
+    $('rrRideG').getBoundingClientRect();
+    drawn.forEach(x => { x.style.transition = ''; x.classList.add('ride-draw'); x.style.clipPath = 'inset(-10px 0 -10px 0)'; });
+    late.forEach(x => { x.style.transition = ''; x.style.opacity = 1; });
+  }
+}
+function rideHover(e) {
+  if ($('rrRide').hidden || !hero.len) return;
+  const sel = heroRun(state.prefs.heroSel, state.prefs.heroN), { W, ml, mr, X } = rideGeom(), box = $('rrRideCharts').getBoundingClientRect();
+  const x = e.clientX - box.left, tip = $('rrRideTip');
+  if (!sel || x < ml || x > W - mr) { tip.hidden = true; return; }
+  const i = Math.max(0, Math.min(hero.len, Math.round((x - ml) / (W - ml - mr) * hero.len)));
+  for (const id of ['rrRideG', 'rrRideU']) {
+    const s = $(id); let gx = s.querySelector('.ride-xh');
+    if (!gx) { gx = document.createElementNS('http://www.w3.org/2000/svg', 'g'); gx.setAttribute('class', 'ride-xh'); s.appendChild(gx); }
+    gx.innerHTML = `<line x1="${X(i)}" x2="${X(i)}" y1="24" y2="${s.clientHeight - 20}"/>`;
+  }
+  tip.hidden = false;
+  tip.innerHTML = `<b>${monLbl(sel.lab[i])}</b><br>${mixName(modelOf(state.prefs.heroSel))}: <span class="u">${money(sel.v[i])}</span><br>Below its last high: <span class="d">${sel.under[i] < -0.0005 ? fmtPctU(sel.under[i]) : 'at a high'}</span>`;
+  const tx = X(i) + 14, flip = tx + tip.offsetWidth + 8 > box.width;
+  tip.style.left = (flip ? X(i) - 14 - tip.offsetWidth : tx) + 'px';
+  tip.style.top = Math.max(0, e.clientY - box.top - 46) + 'px';
+}
+
+// ── The deep panel ──
+function rideMini(a) {
+  const W = 400, H = 100, floor = -0.6, X = i => i / a.N * W, Y = d => 2 + d / floor * (H - 4);
+  const pts = a.under.map((d, i) => X(i).toFixed(1) + ' ' + Y(d).toFixed(1)).join('L');
+  const grid = [-0.2, -0.4].map(t => `<line x1="0" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(255,255,255,.1)" vector-effect="non-scaling-stroke"/>`).join('');
+  return `<div class="rk"><span>Below its last high, month by month</span><span>deepest <b>${fmtPctU(a.dd.dd)}</b></span></div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}<path d="M0 ${Y(0)}L${pts}L${W} ${Y(0)}Z" fill="rgba(255,255,255,.09)"/><path d="M${pts}" fill="none" stroke="#ffa462" stroke-width="1.8" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.4)" vector-effect="non-scaling-stroke"/></svg>
+    <div class="ax"><span>${monLbl(a.lab[1])}</span><span>same −60% scale for every mix</span><span>${monLbl(a.lab[a.N])}</span></div>`;
+}
+function heroPanel(ready) {
+  const b = hero.beat, view = state.prefs.heroView, intro = !!(b && b.intro), m = modelOf(state.prefs.heroSel);
+  const a = ready ? heroRun(m.pct, state.prefs.heroN) : null;
+  $('rrPD').innerHTML = intro ? '' : mixDonut(m, { dark: true, gap: '#1c2d78', small: true });
+  $('rrPD').hidden = intro;
+  $('rrSN').textContent = intro ? 'Eight mixes' : mixTitle(m);
+  $('rrSM').textContent = intro ? '20% to 100% stock, the rest in bonds and short-term' : mixLine(m);
+  $('rrBig').textContent = !a ? '—' : intro ? '$1.00M' : money(a.end);
+  $('rrBigSub').textContent = !a ? '' : intro ? `invested ${a.n ? 'at the start of' : 'in'} ${ymLong(a.lab[1])}, the same for every mix`
+    : `${fmtPct(a.cagr)} a year since ${monLbl(a.lab[1])}` + (view === 'ride' ? ` · ${fmtPctU(a.below, 0)} of months below an earlier high` : '');
+  const quiet = !a || intro;
+  $('rrFigs').hidden = $('rrTrade').hidden = quiet;
+  $('rrMini').hidden = quiet || view !== 'ladder';
+  if (!quiet) {
+    const d = a.dd, fell = d.dd < -0.0005;
+    const back = !fell ? '' : d.r ? ` Back above that high in <b>${monLbl(a.lab[d.r])}</b>, ${yrsMo(d.r - d.p)} after it.` : ' <b>Not yet back</b> above that high.';
+    $('rrFigs').innerHTML = `<li class="fig"><span class="v"><span class="${fell ? 'neg' : ''}">${fmtPctU(d.dd)}</span></span><span class="k">${fell ? `Worst fall, <b>${monLbl(a.lab[d.p])}</b> to <b>${monLbl(a.lab[d.t])}</b>. At the low, the $1M had become <b>${money(a.v[d.t])}</b>.${back}` : 'It never closed a month below an earlier high.'}</span></li>`
+      + (a.neg12 == null ? '' : `<li class="fig"><span class="v">${fmtPctU(a.neg12, 0)}</span><span class="k">of 12-month stretches lost money${a.neg60 != null ? `, and <b>${fmtPctU(a.neg60, 0)}</b> of 5-year stretches` : ''}.</span></li>`);
+    const i = MODELS.indexOf(m), o = MODELS[i === 0 ? 1 : i - 1], c = heroRun(o.pct, state.prefs.heroN);
+    const dEnd = c.end - a.end, dDD = (c.dd.dd - a.dd.dd) * 100;
+    $('rrTrade').innerHTML = `<span class="t">${i === 0 ? 'One step up' : 'One step down'}: ${mixName(o)}</span>${mixName(o)} ended at <b>${money(c.end)}</b>, <span class="${dEnd < 0 ? 'neg' : 'pos'}">${moneyD(dEnd)} ${dEnd < 0 ? 'less' : 'more'}</span>, and its worst fall was <b>${fmtPctU(c.dd.dd)}</b>, ${Math.abs(dDD).toFixed(1)} points ${dDD > 0 ? 'shallower' : 'deeper'}.`;
+    if (view === 'ladder') $('rrMini').innerHTML = rideMini(a);
+  }
+  let text = b ? b.text : '';
+  if (!b && a) {
+    const a20 = heroRun(20, state.prefs.heroN);
+    text = view === 'ride'
+      ? 'The top chart is the growth; the bottom one is what it took to get it. Every mix rose over time. The more stock, the deeper and longer the dips.'
+      : `Every step toward stocks ended with more money and came with a deeper fall along the way. The steadiest mix still grew to ${money(a20.end)}.`;
+  }
+  heroCaption(text);
+}
+
 // ── Render loop ──────────────────────────────────────────────────
 let _raf = 0, _animate = false, _dirty = false;
 function scheduleRender(animate = false) {
@@ -3101,6 +3562,7 @@ function scheduleRender(animate = false) {
   _raf = requestAnimationFrame(() => { _raf = 0; const a = _animate; _animate = false; render(a); });
 }
 function render(animate) {
+  heroRender(false);
   const items = buildItems();
   const P = PERIOD[state.prefs.period];
   $('chartTitle').textContent = 'Risk vs. return — ' + P.title;
@@ -3181,6 +3643,7 @@ function removePosition(sym) {
 
 // ── Wiring ───────────────────────────────────────────────────────
 function wire() {
+  heroWire();
   $('periodSeg').innerHTML = PERIODS.map(p => `<button data-v="${p.id}" role="radio" title="${esc(p.title)}">${p.label}</button>`).join('');
   $('periodSeg').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -3305,43 +3768,34 @@ function onData() {
   refreshCatalog(); ensureData(); scheduleRender(true);
 }
 
-// ── Present mode: a short walk through risk and return ───────────
+// ── Present mode: the trade-off step by step, then the ride ──────
 function beats() {
   ensureData();
-  const P = PERIOD[state.prefs.period], meas = state.prefs.measure, yr = P.annual ? ' a year' : '';
-  const curve = modelCurve(state.prefs.period, meas);
-  const rv = v => meas === 'vol' ? fmtPctU(v) + ' volatility' : 'a beta of ' + fmtNum(v);
-  const out = [{ present: { models: false, pos: false }, scroll: 'top', text: `How much return came with how much risk, ${P.phrase.toLowerCase()}. Press → or Next to begin.` }];
-  if (curve.length >= 2) {
-    const lo = curve[0], hi = curve[curve.length - 1];
-    out.push({ present: { models: true, pos: false }, scroll: 'top', text: `Each pie is a diversified mix, from ${lo.pct}% to ${hi.pct}% stock. ${P.phrase}, the ${lo.pct}% mix returned ${fmtPct(lo.y)}${yr} with ${rv(lo.x)}; the ${hi.pct === 100 ? 'all-stock' : hi.pct + '%'} mix returned ${fmtPct(hi.y)}${yr} with ${rv(hi.x)}.` });
-  }
-  const pos = buildItems().filter(i => i.kind === 'pos' && i.plot);
-  if (pos.length) {
-    const it = pos[0], cmp = compareToMixes(it, state.prefs.period, meas), t = cmp ? compareText(cmp, it) : null;
-    const mixLbl = !cmp ? '' : cmp.kind === 'risk' ? `a ≈${cmp.pct}% stock mix with similar risk` : cmp.kind === 'return' ? `a ≈${cmp.pct}% stock mix with a similar return` : cmp.pct === 100 ? 'the all-stock mix' : `the ${cmp.pct}% stock mix`;
-    out.push({ present: { models: true, pos: true }, pin: it.id, scroll: 'top', text: cmp ? `Now the positions. ${it.name} (${it.sym}) returned ${fmtPct(it.y)}${yr} with ${rv(it.x)}; ${mixLbl} returned ${fmtPct(cmp.cy)}${yr} with ${rv(cmp.cx)}.` : 'Now the positions, set against the mixes.' });
-  }
-  const rItems = rangeItems().filter(i => i.kind === 'model' && i.series);
-  const lo = rItems[0], hi = rItems[rItems.length - 1];
-  const r1 = n => (lo && hi && lo !== hi && lo.stats[n] && lo.stats[n].ok && hi.stats[n] && hi.stats[n].ok) ? [lo.stats[n], hi.stats[n]] : null;
-  const one = r1(12), five = r1(60), nm = it => it.model.pct === 100 ? 'all-stock' : it.model.pct + '%';
-  if (one) out.push({ present: { models: true, pos: true }, range: '12', scroll: 'range', text: `In every 12-month stretch since ${monLbl(one[1].first)}, the ${nm(hi)} mix ran from ${pctR(one[1].min)} to ${pctR(one[1].max)}; the ${nm(lo)} mix from ${pctR(one[0].min)} to ${pctR(one[0].max)}.` });
-  if (five) out.push({ present: { models: true, pos: true }, range: '60', scroll: 'range', text: `Held five years at a time, the ranges narrow: the ${nm(hi)} mix from ${pctR(five[1].min)} to ${pctR(five[1].max)} a year, the ${nm(lo)} mix from ${pctR(five[0].min)} to ${pctR(five[0].max)}. The ${nm(hi)} mix lost money in ${lostText(five[1].neg, five[1].count)}.` });
-  out.push({ present: null, scroll: 'top', text: 'The full picture. Pick a period at the top, or click any point for its talking point.' });
-  return out;
+  if (!heroReady()) return [];
+  const n = state.prefs.heroN, s = p => heroRun(p, n), a20 = s(20), a50 = s(50), a70 = s(70), a100 = s(100);
+  const eps = HERO_EPISODES.filter(([st, en]) => a100.lab.indexOf(st) > 0 && a100.lab.indexOf(en) > 0).map(x => x[2].slice(0, 4));
+  const thru = eps.length ? `, through ${eps.length > 1 ? eps.slice(0, -1).join(', ') + ' and ' + eps[eps.length - 1] : eps[0]}` : '';
+  const all = MODELS.map(m => m.pct);
+  return [
+    { view: 'ladder', intro: true, shown: [], sel: 20, text: `The same $1,000,000 over the same ${yearsWord(a100.N)}${thru}. Eight mixes, from 20% to 100% stock. Press → to begin.` },
+    { view: 'ladder', shown: [20], sel: 20, text: `The steadiest mix, 20% stock, grew to ${money(a20.end)}. Its worst fall along the way was ${fallSize(a20.dd.dd)}.` },
+    { view: 'ladder', shown: [20, 30, 40, 50], sel: 50, text: `Half in stocks: ${money(a50.end)}. The worst fall deepened to ${fallSize(a50.dd.dd)}.` },
+    { view: 'ladder', shown: [20, 30, 40, 50, 60, 70], sel: 70, text: `70% stock: ${money(a70.end)}, with a worst fall of ${fallSize(a70.dd.dd)}.` },
+    { view: 'ladder', shown: all, sel: 100, text: `All stock: ${money(a100.end)}, the most growth. At its low in ${monLbl(a100.lab[a100.dd.t])} it was down ${fallSize(a100.dd.dd)}: the $1M had become ${money(a100.v[a100.dd.t])}.` },
+    { view: 'ride', show: [20], sel: 20, draw: true, settle: 1700, text: `Now the ride, month by month. 20% stock climbed gently. Its deepest dip was ${fallSize(a20.dd.dd)}${a20.dd.r ? `, and it was back to its high by ${monLbl(a20.lab[a20.dd.r])}` : ''}.` },
+    { view: 'ride', show: [20, 100], sel: 100, draw: true, settle: 1700, text: `All stock ended at ${money(a100.end)}. But in ${monLbl(a100.lab[a100.dd.t])} it sat ${fallSize(a100.dd.dd)} below its high, and it ${a100.dd.r ? `took until ${monLbl(a100.lab[a100.dd.r])} to get back` : 'has not yet got back'}.` },
+    { view: 'ride', show: null, sel: 70, text: 'More stock bought more growth, and a rougher ride on the way to it. Where to stand is a choice between the two.' },
+  ];
 }
-let _saved = null;
 function applyBeat(b, fwd) {
-  if (b && !_saved) _saved = { range: state.prefs.range, pinned: state.pinned };
-  if (!b) { if (_saved) { state.prefs.range = _saved.range; state.pinned = _saved.pinned; } _saved = null; state.present = null; scheduleRender(true); return; }
-  state.present = b.present;
-  if (b.range) state.prefs.range = b.range;
-  state.pinned = b.pin || (b.present && !b.present.pos ? null : state.pinned);
-  $('rrCaption').textContent = b.text;
-  scheduleRender(fwd);
-  const go = () => b.scroll === 'range' ? $('rangeCard').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' }) : window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
-  requestAnimationFrame(go);
+  if (b && !hero.saved) hero.saved = { view: state.prefs.heroView, sel: state.prefs.heroSel };
+  if (!b) {
+    if (hero.saved) { state.prefs.heroView = hero.saved.view; state.prefs.heroSel = hero.saved.sel; }
+    hero.saved = null; hero.beat = null; heroRender(false); return;
+  }
+  hero.beat = b; state.prefs.heroView = b.view; state.prefs.heroSel = b.sel;
+  heroRender(!!(b.draw && fwd));
+  if (window.scrollY > 4) window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
 
 // ── Tab lifecycle (called by the tab switcher) ───────────────────
@@ -3416,7 +3870,7 @@ const viewFromHash = () => /risk/.test(location.hash) ? 'rr' : 'mk';
   });
   makePresenter('rr', {
     btn: $('rrPresent'), box: $('rrPresentBar'), dots: $('rrDots'), back: $('rrBack'), next: $('rrNext'), all: $('rrAll'),
-    beats: () => RiskReturn.beats(), apply: (b, fwd) => RiskReturn.applyBeat(b, fwd), settle: (b, fwd) => (fwd ? 1100 : 650),
+    beats: () => RiskReturn.beats(), apply: (b, fwd) => RiskReturn.applyBeat(b, fwd), settle: (b, fwd) => (fwd ? (b.settle || 1150) : 650),
   });
   renderMarkets();
   showView(viewFromHash());
