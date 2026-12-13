@@ -531,7 +531,7 @@ td.muted { color: var(--zero); }
 }
 
 @media (max-width: 1180px) {
-  #viewRR .rr-grid { grid-template-columns: 1fr; }
+  #viewRR .rr-grid { grid-template-columns: minmax(0, 1fr); }
   #viewRR .rr-side { position: static; max-height: none; }
 }
 @media (max-width: 720px) {
@@ -908,8 +908,9 @@ function lastCompleteMonth(S) {   // the session month counts once its last trad
 function idxOnOrBefore(d, iso) { let lo = 0, hi = d.length - 1, ans = -1; while (lo <= hi) { const mid = (lo + hi) >> 1; if (d[mid] <= iso) { ans = mid; lo = mid + 1; } else hi = mid - 1; } return ans; }
 
 // ── Formatting ───────────────────────────────────────────────────
-const fmtPct = (v, dp = 1) => !ok(v) ? '—' : (v > 0.000049 ? '+' : v < -0.000049 ? '−' : '') + Math.abs(v * 100).toFixed(dp) + '%';
-const fmtPctU = (v, dp = 1) => !ok(v) ? '—' : (v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(dp) + '%';
+const zeroAt = (dp = 1) => 0.5 * Math.pow(10, -dp) / 100;   // smaller than this shows as 0.0%: no sign, no colour
+const fmtPct = (v, dp = 1) => !ok(v) ? '—' : (v >= zeroAt(dp) ? '+' : v <= -zeroAt(dp) ? '−' : '') + Math.abs(v * 100).toFixed(dp) + '%';
+const fmtPctU = (v, dp = 1) => !ok(v) ? '—' : (v <= -zeroAt(dp) ? '−' : '') + Math.abs(v * 100).toFixed(dp) + '%';
 const fmtNum = (v, dp = 2) => !ok(v) ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
 const fmtDate = iso => iso ? isoToDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '—';
 const fmtShort = iso => iso ? isoToDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '—';
@@ -918,9 +919,9 @@ const fmtWk = iso => iso ? isoToDate(iso).toLocaleDateString('en-US', { weekday:
 const fmtWeekday = iso => iso ? isoToDate(iso).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) : '';
 const fmtMonYr = iso => iso ? isoToDate(iso).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—';
 const fmtStamp = ts => { if (!ts) return '—'; const d = new Date(ts); return isNaN(d) ? '—' : d.toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'; };
-const sgn = v => !ok(v) ? '' : v > 0.000049 ? 'pos' : v < -0.000049 ? 'neg' : '';
-const cls = v => !ok(v) ? '' : v > 0.000049 ? 'up' : v < -0.000049 ? 'dn' : '';
-const upDown = (v, noun) => `${noun} ${v >= 0 ? 'up' : 'down'} ${Math.abs(v * 100).toFixed(1)}%`;
+const sgn = (v, dp = 1) => !ok(v) ? '' : v >= zeroAt(dp) ? 'pos' : v <= -zeroAt(dp) ? 'neg' : '';
+const cls = (v, dp = 1) => !ok(v) ? '' : v >= zeroAt(dp) ? 'up' : v <= -zeroAt(dp) ? 'dn' : '';
+const upDown = (v, noun) => Math.abs(v) < zeroAt(1) ? `${noun} flat` : `${noun} ${v > 0 ? 'up' : 'down'} ${Math.abs(v * 100).toFixed(1)}%`;
 
 // ── The feed ─────────────────────────────────────────────────────
 const FEED = { cur: null, from: '', lastCheck: 0, checking: false, problem: '' };
@@ -1245,7 +1246,7 @@ function renderHeader() {
   $('barWhen').textContent = S ? 'Close of ' + fmtWk(S) : '';
   $('mkWhere').textContent = S ? `${MK.rows.length} benchmarks · total return through ${fmtLong(S)}` : 'Waiting for data';
   $('mkHeadline').textContent = spy && ok(spy.ytd)
-    ? `${upDown(spy.ytd, 'The S&P 500 is')} this year.` + (agg && ok(agg.ytd) ? ` US bonds are ${agg.ytd >= 0 ? 'up' : 'down'} ${Math.abs(agg.ytd * 100).toFixed(1)}%.` : '')
+    ? `${upDown(spy.ytd, 'The S&P 500 is')} this year.` + (agg && ok(agg.ytd) ? ` ${upDown(agg.ytd, 'US bonds are')}.` : '')
     : 'Markets at the close';
   document.querySelectorAll('.yr').forEach(e => { e.textContent = yearOf(); });
 }
@@ -1268,7 +1269,7 @@ function setBig(spec) {
     } else {
       L = `${nm} · ${yr} so far`; V = fmtPct(m.ytd); sign = sgn(m.ytd);
       const hi = m.fromHi > -0.0005 ? 'at its 52-week high' : `${fmtPctU(-m.fromHi)} below its 52-week high`;
-      T = `${fmtWeekday(m.lastD)}: <b class="${sgn(m.dayChg)}">${fmtPct(m.dayChg, 2)}</b> · ${hi}`;
+      T = `${fmtWeekday(m.lastD)}: <b class="${sgn(m.dayChg, 2)}">${fmtPct(m.dayChg, 2)}</b> · ${hi}`;
     }
   }
   lbl.textContent = L; num.textContent = V; sub.innerHTML = T; el.dataset.sign = sign;
@@ -1307,7 +1308,9 @@ function renderStatus() {
 function niceTicks(lo, hi, count) {
   const raw = (hi - lo) / Math.max(1, count), mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
   const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag, out = [];
-  for (let v = Math.floor(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toFixed(10));
+  // first tick at or below lo, last at or above hi, so every value sits inside the axis
+  const a = Math.floor(lo / step + 1e-9), b = Math.ceil(hi / step - 1e-9);
+  for (let k = a; k <= b; k++) out.push(+(k * step).toFixed(10));
   return out;
 }
 function buildPaths() {
@@ -1494,7 +1497,7 @@ function cell(k, m) {
   const v = m[k];
   switch (k) {
     case 'last': return `<td>${fmtNum(v)}</td>`;
-    case 'dayChg': return `<td class="${cls(v)}">${fmtPct(v, 2)}</td>`;
+    case 'dayChg': return `<td class="${cls(v, 2)}">${fmtPct(v, 2)}</td>`;
     case 'yield12': case 'vol1y': return `<td class="gs-${k}">${fmtPctU(v)}</td>`;
     case 'rangePct': return `<td title="${esc(`52-week range ${fmtNum(m.lo52)} (${fmtShort(m.lo52D)}) to ${fmtNum(m.hi52)} (${fmtShort(m.hi52D)})`)}"><span class="rng"><i style="left:${(Math.max(0, Math.min(1, v)) * 100).toFixed(1)}%"></i></span></td>`;
     default: return `<td class="${cls(v)}${k === 'ytd' ? ' ytd' : ''}">${fmtPct(v)}</td>`;
@@ -1576,7 +1579,7 @@ function mkBeats() {
   if (agg && ok(agg.ytd)) step('AGG', { big: { tk: 'AGG', kind: 'ytd' }, text: `${upDown(agg.ytd, 'US bonds are')}.` + (agg.ytdDD && spy && spy.ytdDD ? ` Their deepest dip this year was ${fmtPctU(-agg.ytdDD.dd)}, against ${fmtPctU(-spy.ytdDD.dd)} for the S&P 500.` : '') });
   if (gld && ok(gld.ytd) && have('GLD')) {
     shown.push('GLD'); if (uup && ok(uup.ytd) && have('UUP')) shown.push('UUP');
-    beats.push({ view: 'paths', lines: shown.slice(), draw: ['GLD', 'UUP'], cur: 'GLD', big: { tk: 'GLD', kind: 'ytd' }, text: `${upDown(gld.ytd, 'Gold is')}` + (uup && ok(uup.ytd) ? `, and the US dollar is ${uup.ytd >= 0 ? 'up' : 'down'} ${Math.abs(uup.ytd * 100).toFixed(1)}%.` : '.') });
+    beats.push({ view: 'paths', lines: shown.slice(), draw: ['GLD', 'UUP'], cur: 'GLD', big: { tk: 'GLD', kind: 'ytd' }, text: `${upDown(gld.ytd, 'Gold is')}` + (uup && ok(uup.ytd) ? `, and ${upDown(uup.ytd, 'the US dollar is')}.` : '.') });
   }
   const pts = MK.rows.map(r => ({ r, m: M(r.ticker) })).filter(p => p.m && ok(p.m.ytd));
   if (pts.length > 4) {
