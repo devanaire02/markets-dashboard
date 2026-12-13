@@ -1,0 +1,41 @@
+name: Refresh data
+
+on:
+  schedule:
+    - cron: '20 23 * * 1-5'   # weekdays, about 6:20 pm ET (7:20 pm in summer), once the close is final
+    - cron: '17 11 * * 2-6'   # the next morning, about 6:17 am ET, to pick up late corrections and distributions
+  workflow_dispatch: {}       # "Run workflow" button for a manual refresh
+  push:
+    branches: [main]
+    paths: ['watchlist.json', 'universe.json', 'pipeline/**', 'src/**']   # a new ticker or page change refreshes right away
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180      # the free data plan allows 50 requests an hour, so a big list can take a while
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the pipeline
+        run: python -m unittest discover -s tests
+      - name: Pull prices and rebuild
+        run: python -u pipeline/build.py
+        env:
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+      - name: Save the new data
+        run: |
+          git config user.name "markets-dashboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in data.json drawdowns.json index.html; do [ -f "$f" ] && git add "$f"; done
+          git diff --cached --quiet || git commit -m "Data refresh $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push

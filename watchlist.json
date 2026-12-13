@@ -1,0 +1,5 @@
+{
+  "_about": "Your own tickers. Add one line per ticker, keep the commas between lines, and commit. The page shows them under Watchlist after the next refresh (adding one here starts a refresh right away). 'name' is optional; the data source fills it in when you leave it out.",
+  "tickers": [
+  ]
+}

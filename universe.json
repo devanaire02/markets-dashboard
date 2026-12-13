@@ -1,0 +1,83 @@
+{
+  "_about": "Core tickers the daily job pulls. Edit watchlist.json for your own extras; edit this file to change the dashboard's standing benchmark list.",
+  "groups": [
+    { "id": "us-equity", "label": "US Equities",                "note": "Domestic equity benchmarks" },
+    { "id": "sectors",   "label": "US Sectors",                 "note": "The 11 S&P 500 sectors" },
+    { "id": "intl",      "label": "International Equities",     "note": "Developed & emerging markets" },
+    { "id": "fixed",     "label": "Fixed Income",               "note": "Treasuries, credit, TIPS & munis" },
+    { "id": "real",      "label": "Real Assets & Alternatives", "note": "Real estate, metals, energy, crypto" },
+    { "id": "vol",       "label": "Volatility",                 "note": "Risk gauge" },
+    { "id": "fx",        "label": "Currencies",                 "note": "US dollar" },
+    { "id": "watch",     "label": "Watchlist",                  "note": "Tickers from watchlist.json" }
+  ],
+  "benchmarks": [
+    { "id": "sp500",  "group": "us-equity", "ticker": "SPY",  "name": "S&P 500",                      "sub": "Large-cap US stocks" },
+    { "id": "ndx",    "group": "us-equity", "ticker": "QQQ",  "name": "NASDAQ-100",                   "sub": "US technology mega-caps" },
+    { "id": "dow",    "group": "us-equity", "ticker": "DIA",  "name": "Dow Jones Industrial Avg.",    "sub": "30 US blue chips" },
+    { "id": "mid",    "group": "us-equity", "ticker": "IJH",  "name": "S&P MidCap 400",               "sub": "US mid-cap" },
+    { "id": "rut",    "group": "us-equity", "ticker": "IWM",  "name": "Russell 2000",                 "sub": "US small-cap" },
+    { "id": "rsp",    "group": "us-equity", "ticker": "RSP",  "name": "S&P 500 Equal Weight",         "sub": "Equal-weight large-cap" },
+    { "id": "r1000g", "group": "us-equity", "ticker": "IWF",  "name": "Russell 1000 Growth",          "sub": "Large-cap growth" },
+    { "id": "r1000v", "group": "us-equity", "ticker": "IWD",  "name": "Russell 1000 Value",           "sub": "Large-cap value" },
+
+    { "id": "xlk",  "group": "sectors", "ticker": "XLK",  "name": "Technology",             "sub": "S&P 500 sector" },
+    { "id": "xlc",  "group": "sectors", "ticker": "XLC",  "name": "Communication Services", "sub": "S&P 500 sector" },
+    { "id": "xly",  "group": "sectors", "ticker": "XLY",  "name": "Consumer Discretionary", "sub": "S&P 500 sector" },
+    { "id": "xlf",  "group": "sectors", "ticker": "XLF",  "name": "Financials",             "sub": "S&P 500 sector" },
+    { "id": "xlv",  "group": "sectors", "ticker": "XLV",  "name": "Health Care",            "sub": "S&P 500 sector" },
+    { "id": "xli",  "group": "sectors", "ticker": "XLI",  "name": "Industrials",            "sub": "S&P 500 sector" },
+    { "id": "xlp",  "group": "sectors", "ticker": "XLP",  "name": "Consumer Staples",       "sub": "S&P 500 sector" },
+    { "id": "xle",  "group": "sectors", "ticker": "XLE",  "name": "Energy",                 "sub": "S&P 500 sector" },
+    { "id": "xlu",  "group": "sectors", "ticker": "XLU",  "name": "Utilities",              "sub": "S&P 500 sector" },
+    { "id": "xlre", "group": "sectors", "ticker": "XLRE", "name": "Real Estate",            "sub": "S&P 500 sector" },
+    { "id": "xlb",  "group": "sectors", "ticker": "XLB",  "name": "Materials",              "sub": "S&P 500 sector" },
+
+    { "id": "efa", "group": "intl", "ticker": "EFA", "name": "MSCI EAFE — Developed Markets", "sub": "ex-US developed" },
+    { "id": "eem", "group": "intl", "ticker": "EEM", "name": "MSCI Emerging Markets",         "sub": "EM equities" },
+
+    { "id": "agg",  "group": "fixed", "ticker": "AGG",  "name": "US Aggregate Bond",         "sub": "Investment-grade taxable" },
+    { "id": "tip",  "group": "fixed", "ticker": "TIP",  "name": "TIPS",                      "sub": "Inflation-protected Treasuries" },
+    { "id": "hyg",  "group": "fixed", "ticker": "HYG",  "name": "US High Yield",             "sub": "Below-investment-grade corporates" },
+    { "id": "mub",  "group": "fixed", "ticker": "MUB",  "name": "National Municipal Bonds",  "sub": "Tax-exempt muni" },
+    { "id": "sgov", "group": "fixed", "ticker": "SGOV", "name": "3-Month Treasury (proxy)",  "sub": "Ultra-short duration" },
+    { "id": "shy",  "group": "fixed", "ticker": "SHY",  "name": "2-Year Treasury (proxy)",   "sub": "Short duration" },
+    { "id": "ief",  "group": "fixed", "ticker": "IEF",  "name": "10-Year Treasury (proxy)",  "sub": "Intermediate duration" },
+    { "id": "tlt",  "group": "fixed", "ticker": "TLT",  "name": "30-Year Treasury (proxy)",  "sub": "Long duration" },
+
+    { "id": "vnq",  "group": "real", "ticker": "VNQ",  "name": "US Real Estate (REITs)", "sub": "Listed real estate" },
+    { "id": "gld",  "group": "real", "ticker": "GLD",  "name": "Gold",                   "sub": "Spot gold proxy" },
+    { "id": "slv",  "group": "real", "ticker": "SLV",  "name": "Silver",                 "sub": "Spot silver proxy" },
+    { "id": "uso",  "group": "real", "ticker": "USO",  "name": "WTI Crude Oil",          "sub": "US crude proxy" },
+    { "id": "bno",  "group": "real", "ticker": "BNO",  "name": "Brent Crude Oil",        "sub": "Global crude proxy" },
+    { "id": "ibit", "group": "real", "ticker": "IBIT", "name": "Bitcoin",                "sub": "Spot BTC proxy" },
+
+    { "id": "vix", "group": "vol", "ticker": "VIXY", "name": "VIX (futures proxy)", "sub": "Short-term VIX futures" },
+
+    { "id": "uup", "group": "fx", "ticker": "UUP", "name": "US Dollar Index", "sub": "DXY proxy" }
+  ],
+  "building_blocks": [
+    { "ticker": "VTI",   "name": "Total US stock market ETF" },
+    { "ticker": "ACWX",  "name": "All-world ex-US stock ETF" },
+    { "ticker": "AGG",   "name": "US aggregate bond ETF" },
+    { "ticker": "BIL",   "name": "1–3 month T-bill ETF" },
+    { "ticker": "EFA",   "name": "Developed ex-US stock ETF (used before ACWX began)" },
+    { "ticker": "SPY",   "name": "S&P 500 ETF (beta benchmark)" },
+    { "ticker": "FSKAX", "name": "Total market index fund" },
+    { "ticker": "FSGGX", "name": "Global ex-US index fund" },
+    { "ticker": "FXNAX", "name": "US bond index fund" }
+  ],
+  "drawdowns": {
+    "_about": "Used by market_drawdowns_and_down_days.html. Written to drawdowns.json with Dec 1 two calendar years back through the latest completed close.",
+    "tickers": [
+      { "ticker": "SPY",     "name": "S&P 500" },
+      { "ticker": "ONEQ",    "name": "Nasdaq Composite ETF" },
+      { "ticker": "DIA",     "name": "Dow Jones Industrial Avg." },
+      { "ticker": "IWD",     "name": "Russell 1000 Value" },
+      { "ticker": "EFA",     "name": "MSCI EAFE" },
+      { "ticker": "IEI",     "name": "3–7 Year Treasuries" },
+      { "ticker": "IEF",     "name": "7–10 Year Treasuries" },
+      { "ticker": "BTC-USD", "name": "Bitcoin", "crypto": true }
+    ],
+    "fred": ["DGS5", "DGS10"]
+  }
+}
