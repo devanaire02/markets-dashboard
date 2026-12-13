@@ -109,6 +109,11 @@ svg text { font-family: var(--ui); fill: var(--muted); }
 .fig .v { order: -1; font-weight: 700; font-variation-settings: "wdth" 78; font-size: clamp(1.8rem, 1.5vw + .8rem, 2.6rem); line-height: 1; white-space: nowrap; }
 .fig .v .neg { color: var(--neg-hi); } .fig .v .pos { color: var(--pos-hi); }
 .fig .v small { color: var(--side-muted); font-size: .85rem; font-weight: 500; font-variation-settings: "wdth" 100; margin-left: .35rem; }
+/* Line key: which chart line a figure belongs to, drawn on the chart's own light background so every line color reads on
+   the navy panel. The number keeps its up/down color; the key carries identity. Only while the chart shows lines. */
+.lk { display: inline-flex; align-items: center; justify-content: center; width: 1.85rem; height: 1rem; margin-right: .5rem; vertical-align: -.16rem; border-radius: .5rem; background: var(--bg); }
+.lk svg { display: block; width: 1.45rem; height: .75rem; }
+.figs:not(.lines) .lk { display: none; }
 .note-slot { margin-top: auto; padding-top: 1.1rem; border-top: 1px solid rgba(255,255,255,.14); }
 .caption { margin: 0; font-family: var(--display); font-size: clamp(1.02rem, .45vw + .72rem, 1.25rem); line-height: 1.42; transition: opacity .3s ease; min-height: 4.2em; }
 .caption.fade { opacity: 0; }
@@ -131,7 +136,7 @@ svg text { font-family: var(--ui); fill: var(--muted); }
 .chip { border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: .3rem .8rem; font-size: .84rem; color: var(--muted); cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .tbar .grow { flex: 1; }
-.search { border: 1px solid var(--rule); background: var(--panel); border-radius: .5rem; padding: .36rem .7rem; font-size: .86rem; width: 14rem; }
+.search { border: 1px solid var(--rule); background: var(--panel); border-radius: .5rem; padding: .36rem .7rem; font-size: .86rem; width: 12rem; }
 .tbtn { border: 1px solid var(--rule); background: var(--panel); border-radius: .5rem; padding: .38rem .85rem; font-size: .86rem; cursor: pointer; white-space: nowrap; }
 .tbtn:hover { border-color: var(--zero); }
 .tbtn.pri { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -146,20 +151,37 @@ svg text { font-family: var(--ui); fill: var(--muted); }
 .drawer a { color: var(--up); }
 .drawer .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.2rem; }
 .tw { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: .6rem; }
-table.mk { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9rem; }
-table.mk th, table.mk td { white-space: nowrap; text-align: right; padding: .62rem .8rem; }
-table.mk th { font-weight: 500; font-size: .78rem; color: var(--muted); border-bottom: 1px solid var(--rule); cursor: pointer; user-select: none; vertical-align: bottom; }
+/* Every benchmark: each cell has its own underline, and the small gaps between cells break those lines into column lanes,
+   with a wider break between the column groups; pointing at a column shades and lifts it from the heading all the way down */
+table.mk { --lift: color-mix(in oklab, var(--up) 14%, var(--panel)); width: 100%; border-collapse: separate; border-spacing: 3px 2px; padding: .2rem .35rem .45rem; font-size: .9rem; }
+table.mk th, table.mk td { white-space: nowrap; text-align: right; padding: .56rem .64rem; }
+table.mk th { font-weight: 500; font-size: .78rem; color: var(--muted); cursor: pointer; user-select: none; vertical-align: bottom; border-radius: .32rem; }
 table.mk th:hover { color: var(--ink); }
 table.mk th.sorted { color: var(--ink); font-weight: 650; }
-table.mk thead tr.band th { cursor: default; border-bottom: 0; padding-bottom: 0; font-size: .72rem; letter-spacing: .02em; color: var(--zero); }
-table.mk thead tr.band th.bs { text-align: left; border-left: 1px solid var(--rule); padding-left: .8rem; }
+table.mk thead tr.band th { cursor: default; padding-bottom: 0; font-size: .72rem; letter-spacing: .02em; color: var(--zero); }
+table.mk thead tr.band th.bs { text-align: left; padding-left: .64rem; }
+table.mk .sp { width: .4rem; min-width: .4rem; padding: 0; background: none !important; cursor: default; }
 table.mk th:first-child, table.mk td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); z-index: 1; }
-table.mk td { border-bottom: 1px solid var(--grid); }
-table.mk td.gs, table.mk th.gs { border-left: 1px solid var(--grid); }
+table.mk td[data-c] { border-bottom: 1px solid var(--grid); }
+table.mk td.hc { border-radius: .32rem; border-bottom-color: transparent; }
 table.mk tr.g td { background: var(--bg); color: var(--ink); font-family: var(--display); font-size: 1.08rem; padding-top: 1rem; padding-bottom: .45rem; border-bottom: 1px solid var(--rule); }
 table.mk tr.g td span { font-family: var(--ui); font-size: .8rem; color: var(--muted); margin-left: .7rem; }
-table.mk tbody tr:not(.g):hover td { background: color-mix(in oklab, var(--up) 4%, var(--panel)); }
-table.mk tbody tr.focus td { background: color-mix(in oklab, var(--up) 8%, var(--panel)); }
+table.mk tbody tr:not(.g):hover td[data-c] { background: color-mix(in oklab, var(--up) 4%, var(--panel)); }
+table.mk tbody tr.focus td[data-c] { background: color-mix(in oklab, var(--up) 8%, var(--panel)); }
+table.mk td[data-c], table.mk th[data-k] { transition: background-color .22s ease, box-shadow .22s ease, transform .22s var(--ease), color .22s ease, border-color .22s ease; }
+table.mk th.hc { color: var(--ink); background: var(--lift); box-shadow: 0 3px 8px -4px rgba(17,26,58,.28); transform: translateY(-1px); }
+table.mk tbody td.hc, table.mk tbody tr:not(.g):hover td.hc { background: var(--lift); box-shadow: 0 3px 8px -4px rgba(17,26,58,.28); transform: translateY(-1px); }
+table.mk tbody tr:not(.g):hover td.hc { background: color-mix(in oklab, var(--up) 20%, var(--panel)); }
+@media (prefers-reduced-motion: reduce) { table.mk td[data-c], table.mk th[data-k] { transition: none; } table.mk .hc { transform: none !important; } }
+table.mk td[data-c="rangePct"] { cursor: default; }
+.mk-table { position: relative; }
+.rt { min-width: 15rem; }
+.rt .rt-bar { position: relative; height: .34rem; margin: .7rem .35rem .3rem; border-radius: .17rem; background: var(--rule); }
+.rt .rt-bar i { position: absolute; top: 50%; width: .75rem; height: .75rem; border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--panel); }
+.rt .rt-ends { display: flex; justify-content: space-between; gap: 1rem; font-size: .78rem; color: var(--muted); margin-bottom: .45rem; }
+.rt .rt-ends b { color: var(--ink); font-weight: 600; }
+.rt .rt-ends span:last-child { text-align: right; }
+.rt .rt-last { border-top: 1px solid var(--grid); padding-top: .4rem; }
 .bm { display: flex; align-items: baseline; gap: .55rem; }
 .bm .nm { font-weight: 550; cursor: pointer; }
 .bm .tk { color: var(--muted); font-size: .8rem; text-decoration: none; }
@@ -168,8 +190,9 @@ table.mk tbody tr.focus td { background: color-mix(in oklab, var(--up) 8%, var(-
 .bm .rm { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 .2rem; }
 td.ytd { font-weight: 650; }
 td.muted { color: var(--zero); }
-.rng { display: inline-block; position: relative; width: 5.5rem; height: .3rem; border-radius: .15rem; background: var(--grid); vertical-align: middle; }
-.rng i { position: absolute; top: 50%; width: .62rem; height: .62rem; border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--panel); }
+.rng { display: inline-block; position: relative; width: 5.5rem; height: .3rem; border-radius: .15rem; background: var(--rule); vertical-align: middle; }
+.rng i { position: absolute; top: 50%; width: .62rem; height: .62rem; border-radius: 50%; background: var(--ink); transform: translate(-50%, -50%) scale(var(--s, 1)); box-shadow: 0 0 0 2px var(--panel); transition: transform .2s var(--ease), background-color .2s ease; }
+tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 .empty-row td { color: var(--muted); text-align: left !important; font-style: italic; }
 
 /* ── Footer ── */
@@ -191,6 +214,8 @@ td.muted { color: var(--zero); }
   .tw { overflow: visible; border: 0; }
   table.mk { font-size: 9px; }
   table.mk th, table.mk td { padding: .3rem .45rem; }
+  table.mk { border-spacing: 2px 1px; }
+  table.mk .hc { transform: none !important; box-shadow: none !important; }
   tr { break-inside: avoid; }
   .mk-table { break-before: page; }
 }
@@ -744,15 +769,15 @@ td.muted { color: var(--zero); }
     <div class="tbar">
       <div class="chips" id="mkChips" role="group" aria-label="Asset class"></div>
       <span class="grow"></span>
-      <input class="search" id="mkSearch" type="search" placeholder="Find a benchmark or ticker" aria-label="Find a benchmark or ticker">
-      <button type="button" class="tbtn" id="mkAddBtn" aria-expanded="false">Add a ticker</button>
+      <input class="search" id="mkSearch" type="search" placeholder="Find a name or ticker" aria-label="Find a benchmark or security by name or ticker">
+      <button type="button" class="tbtn" id="mkAddBtn" aria-expanded="false">Add a security</button>
       <button type="button" class="tbtn" id="mkSrcBtn" aria-expanded="false">Data &amp; sources</button>
       <button type="button" class="tbtn pri" onclick="window.print()">Print</button>
     </div>
     <div class="drawer" id="mkAddDrawer" hidden>
       <div>
-        <h3>Add a ticker for this session</h3>
-        <p>Tickers in the daily feed load instantly. Anything else is pulled live with your FMP key (or personal relay) and saved in this browser. To make one permanent, add it to <a href="https://github.com/devanaire02/markets-dashboard/edit/main/watchlist.json" target="_blank" rel="noopener">watchlist.json</a>; it joins the feed at the next refresh.</p>
+        <h3>Add a security</h3>
+        <p>Securities in the daily feed load instantly; others load live and stay on this list.</p>
       </div>
       <div class="row">
         <input id="mkAddTicker" placeholder="Ticker, e.g. FBTC" autocomplete="off" spellcheck="false" style="width:10rem;text-transform:uppercase" aria-label="Ticker">
@@ -763,6 +788,7 @@ td.muted { color: var(--zero); }
     </div>
     <div class="drawer" id="mkSrcDrawer" hidden></div>
     <div class="tw"><table class="mk" id="mkTable"><thead></thead><tbody></tbody></table></div>
+    <div class="tip rt" id="mkRangeTip" hidden></div>
   </section>
 
   <footer class="foot">
@@ -962,7 +988,7 @@ td.muted { color: var(--zero); }
           </div>
           <input class="inp" id="posFilter" type="text" placeholder="Filter&hellip;" autocomplete="off" style="width:100%;margin-bottom:6px;" aria-label="Filter positions">
           <div id="posList"></div>
-          <div class="side-note">Everything in the daily feed loads instantly. Other tickers are pulled with the FMP key saved on the Markets tab, under <a href="#markets">Data &amp; sources</a>.</div>
+          <div class="side-note">Securities in the daily feed load instantly; others load live.</div>
         </div>
       </section>
     </aside>
@@ -1238,7 +1264,7 @@ const LIVE = {
     if (key) routes.push(['FMP', u => u]);
     if (key && relay) routes.push(['FMP via your relay', wrap]);
     if (relay) routes.push(['Yahoo via your relay', wrap, 'yahoo']);
-    if (!routes.length) return { ok: false, error: 'Add your FMP key (or personal relay) under Data & sources to pull tickers that aren’t in the feed.' };
+    if (!routes.length) return { ok: false, error: 'This one isn’t in the daily feed, and live data isn’t set up yet (see Data & sources).' };
     for (const [label, w, kind] of routes) {
       try {
         let res;
@@ -1256,7 +1282,7 @@ const LIVE = {
         return { ok: true, name: res.name, src: label };
       } catch (e) { errs.push(label + ': ' + (e.message || e)); if (e.symbol) return { ok: false, error: `Couldn’t find “${sym}”. Check the symbol.` }; }
     }
-    return { ok: false, error: errs.join(' · ') };
+    return { ok: false, error: [...new Set(errs.map(x => x.replace(/^[^:]+: /, '')))].join(' · ') };   // no source names on the page
   },
 };
 function pruneLive(keep) {   // storage full: drop saved live pulls nothing on screen uses, oldest first
@@ -1290,10 +1316,10 @@ function parseYahoo(json) {
 function parseFmp(full, adj) {
   for (const j of [full, adj]) {
     const msg = j && !Array.isArray(j) && typeof j === 'object' ? (j['Error Message'] || j.error || j.message || '') : '';
-    if (msg) throw new FetchError(/api key|unauthori/i.test(msg) ? 'FMP key not accepted' : /limit/i.test(msg) ? 'FMP daily limit reached' : msg);
+    if (msg) throw new FetchError(/api key|unauthori/i.test(msg) ? 'Live data key not accepted' : /limit/i.test(msg) ? 'Live data limit reached for today' : msg);
   }
   const F = Array.isArray(full) ? full : (full && full.historical) || [], A = Array.isArray(adj) ? adj : (adj && adj.historical) || [];
-  if (!F.length) throw new FetchError('FMP has no history for this symbol', true);
+  if (!F.length) throw new FetchError('No price history found for this symbol', true);
   const by = new Map(A.map(x => [String(x.date).slice(0, 10), +(x.adjClose != null ? x.adjClose : x.close)]));
   return { bars: F.map(x => ({ d: String(x.date).slice(0, 10), c: +x.close, a: by.get(String(x.date).slice(0, 10)) })).filter(b => isFinite(b.c) && isFinite(b.a)), name: (F[0] && F[0].name) || '' };
 }
@@ -1371,12 +1397,12 @@ function marketRows() {
   const add = (r) => { if (!r.ticker || seen.has(r.ticker)) return; seen.add(r.ticker); rows.push(r); };
   for (const b of U.benchmarks) add({ id: b.id, ticker: b.ticker, name: b.name, sub: b.sub, group: b.group });
   for (const w of U.watchlist || []) add({ id: 'w_' + w.ticker, ticker: w.ticker, name: w.name || (DATA.meta(w.ticker) || {}).name || w.ticker, sub: 'Watchlist', group: 'watch' });
-  for (const c of readCustom()) add({ id: 'c_' + c.ticker, ticker: c.ticker, name: c.name || (DATA.meta(c.ticker) || {}).name || c.ticker, sub: 'Added in this browser', group: 'custom', custom: true });
+  for (const c of readCustom()) add({ id: 'c_' + c.ticker, ticker: c.ticker, name: c.name || (DATA.meta(c.ticker) || {}).name || c.ticker, sub: 'Custom security', group: 'custom', custom: true });
   return rows;
 }
 function marketGroups(rows) {
   const U = DATA.universe(), out = U.groups.filter(g => rows.some(r => r.group === g.id));
-  if (rows.some(r => r.group === 'custom')) out.push({ id: 'custom', label: 'Added in this browser', note: 'Pulled live with your FMP key or relay' });
+  if (rows.some(r => r.group === 'custom')) out.push({ id: 'custom', label: 'Custom securities', note: 'Added to this dashboard' });
   return out;
 }
 
@@ -1398,7 +1424,7 @@ const PANEL_FIGS = [
   { tk: 'SGOV', k: 'T-bills: what they paid over the last 12 months', kind: 'yield' },
 ];
 const LANE_OF = g => (g === 'vol' || g === 'fx') ? 'volfx' : g;
-const MK = { view: 'paths', focus: null, group: 'all', q: '', sort: { key: null, dir: 'desc' }, beat: null, rows: [], built: '' };
+const MK = { view: 'paths', focus: null, group: 'all', q: '', sort: { key: null, dir: 'desc' }, beat: null, rows: [], built: '', hc: null };
 (() => { const u = store.getJSON(LS.ui) || {}; if (u.view === 'all') MK.view = 'all'; })();
 const saveUi = () => store.setJSON(LS.ui, { view: MK.view });
 const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -1414,6 +1440,11 @@ function renderHeader() {
     ? `${upDown(spy.ytd, 'The S&P 500 is')} this year.` + (agg && ok(agg.ytd) ? ` ${upDown(agg.ytd, 'US bonds are')}.` : '')
     : 'Markets at the close';
   document.querySelectorAll('.yr').forEach(e => { e.textContent = yearOf(); });
+}
+// A figure's line key: a short sample of its chart line (color, dash, end dot); empty for anything not drawn as a line
+function lineKey(tk) {
+  const k = KEY_LINES.find(x => x.tk === tk);
+  return k ? `<span class="lk" aria-hidden="true"><svg viewBox="0 0 24 12"><line x1="2" x2="16" y1="6" y2="6" stroke="${k.c}" stroke-width="2.4" stroke-linecap="round"${k.dash ? ' stroke-dasharray="3.6 3"' : ''}/><circle cx="19.5" cy="6" r="3" fill="${k.c}"/></svg></span>` : '';
 }
 function setBig(spec) {
   const el = $('mkBig'), lbl = $('mkBigLbl'), num = $('mkBigNum'), sub = $('mkBigSub');
@@ -1437,12 +1468,12 @@ function setBig(spec) {
       T = `${fmtWeekday(m.lastD)}: <b class="${sgn(m.dayChg, 2)}">${fmtPct(m.dayChg, 2)}</b> · ${hi}`;
     }
   }
-  lbl.textContent = L; num.textContent = V; sub.innerHTML = T; el.dataset.sign = sign;
+  lbl.innerHTML = (spec.kind === 'intro' ? '' : lineKey(spec.tk)) + esc(L); num.textContent = V; sub.innerHTML = T; el.dataset.sign = sign;
 }
 function renderFigs() {
   $('mkFigs').innerHTML = PANEL_FIGS.filter(f => DATA.metrics(f.tk)).map(f => {
     const m = DATA.metrics(f.tk), v = f.kind === 'yield' ? `<span>${fmtPctU(m.yield12)}</span>` : `<span class="${sgn(m.ytd)}">${fmtPct(m.ytd)}</span>`;
-    return `<li><button type="button" class="fig" data-tk="${f.tk}" data-kind="${f.kind || 'ytd'}" aria-pressed="${MK.focus === f.tk}"><span class="k">${esc(f.k)}</span><span class="v tnum">${v}</span></button></li>`;
+    return `<li><button type="button" class="fig" data-tk="${f.tk}" data-kind="${f.kind || 'ytd'}" aria-pressed="${MK.focus === f.tk}"><span class="k">${f.kind === 'yield' ? '' : lineKey(f.tk)}${esc(f.k)}</span><span class="v tnum">${v}</span></button></li>`;
   }).join('');
 }
 function defaultCaption() {
@@ -1627,6 +1658,7 @@ function renderChart(fwd = false) {
   if (MK.built !== key) { $('mkTip').hidden = true; (view === 'paths' ? buildPaths : buildStrip)(); MK.built = key; }
   (view === 'paths' ? applyPaths : applyStrip)(MK.beat, fwd);
   document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+  $('mkFigs').closest('.figs').classList.toggle('lines', view === 'paths');
   renderLegend();
 }
 function setFocus(tk) {
@@ -1664,18 +1696,19 @@ function cell(k, m) {
     case 'last': return `<td>${fmtNum(v)}</td>`;
     case 'dayChg': return `<td class="${cls(v, 2)}">${fmtPct(v, 2)}</td>`;
     case 'yield12': case 'vol1y': return `<td class="gs-${k}">${fmtPctU(v)}</td>`;
-    case 'rangePct': return `<td title="${esc(`52-week range ${fmtNum(m.lo52)} (${fmtShort(m.lo52D)}) to ${fmtNum(m.hi52)} (${fmtShort(m.hi52D)})`)}"><span class="rng"><i style="left:${(Math.max(0, Math.min(1, v)) * 100).toFixed(1)}%"></i></span></td>`;
+    case 'rangePct': return `<td aria-label="${esc(`52-week range ${fmtNum(m.lo52)} (${fmtShort(m.lo52D)}) to ${fmtNum(m.hi52)} (${fmtShort(m.hi52D)}); last ${fmtNum(m.last)}`)}"><span class="rng"><i style="left:${(Math.max(0, Math.min(1, v)) * 100).toFixed(1)}%"></i></span></td>`;
     default: return `<td class="${cls(v)}${k === 'ytd' ? ' ytd' : ''}">${fmtPct(v)}</td>`;
   }
 }
 function renderTable() {
   const tbl = $('mkTable'), groups = marketGroups(MK.rows), py = String(+yearOf() - 1);
   const bandStart = new Set(COLS.filter(c => c.band).map(c => c.k));
+  const SP = tag => `<${tag} class="sp" aria-hidden="true"></${tag}>`, nCols = COLS.length + bandStart.size;
   let band = '<tr class="band"><th></th><th></th>', h = '<tr>';
   COLS.forEach((c, i) => {
-    if (c.band) { const span = COLS.slice(i).findIndex((x, j) => j > 0 && x.band); band += `<th class="bs" colspan="${span < 0 ? COLS.length - i : span}">${c.band}</th>`; }
+    if (c.band) { const span = COLS.slice(i).findIndex((x, j) => j > 0 && x.band); band += SP('th') + `<th class="bs" colspan="${span < 0 ? COLS.length - i : span}">${c.band}</th>`; }
     const lab = c.k === 'priorYr' ? py : c.l, sorted = MK.sort.key === c.k;
-    h += `<th data-k="${c.k}" class="${sorted ? 'sorted' : ''}${bandStart.has(c.k) ? ' gs' : ''}" title="${esc(c.tip)}">${lab}${sorted ? (MK.sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}</th>`;
+    h += (bandStart.has(c.k) ? SP('th') : '') + `<th data-k="${c.k}" class="${sorted ? 'sorted' : ''}" title="${esc(c.tip)}">${lab}${sorted ? (MK.sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}</th>`;
   });
   tbl.tHead.innerHTML = band.replace('<th></th><th></th>', '<th></th><th></th>') + '</tr>' + h + '</tr>';
   const q = MK.q.trim().toLowerCase();
@@ -1692,19 +1725,35 @@ function renderTable() {
         return ok(x) && ok(y) ? dir * (x - y) : ok(x) ? -1 : ok(y) ? 1 : 0;
       });
     }
-    body += `<tr class="g"><td colspan="${COLS.length}">${esc(g.label)}<span>${esc(g.note || '')}</span></td></tr>`;
+    body += `<tr class="g"><td colspan="${nCols}">${esc(g.label)}<span>${esc(g.note || '')}</span></td></tr>`;
     for (const r of rows) {
       const m = DATA.metrics(r.ticker), meta = DATA.meta(r.ticker) || {}, S = DATA.session();
       let flag = '';
       if (meta.status === 'stale' || (m && S && m.lastD < S)) flag = `<span class="flag" title="${esc((meta.note ? meta.note + ' · ' : '') + 'Last close in the data: ' + fmtDate(m ? m.lastD : meta.last))}"></span>`;
-      if (!m && r.custom) flag = `<span class="flag" title="Not loaded yet. Add your FMP key under Data & sources."></span>`;
-      body += `<tr data-tk="${esc(r.ticker)}" class="${MK.focus === r.ticker ? 'focus' : ''}"><td><div class="bm"><span class="nm" title="${esc(r.sub || '')}">${esc(r.name)}</span><a class="tk" href="https://finance.yahoo.com/quote/${encodeURIComponent(r.ticker)}" target="_blank" rel="noopener" title="Open a quote page">${esc(r.ticker)}</a>${flag}${r.custom ? `<button type="button" class="rm" data-rm="${esc(r.ticker)}" title="Remove from this browser" aria-label="Remove ${esc(r.ticker)}">×</button>` : ''}</div></td>`;
-      body += COLS.slice(1).map(c => cell(c.k, m)).join('').replace(/<td class="gs-[a-zA-Z0-9]+">/g, '<td>') + '</tr>';
+      if (!m && r.custom) flag = `<span class="flag" title="Price data not available yet"></span>`;
+      body += `<tr data-tk="${esc(r.ticker)}" class="${MK.focus === r.ticker ? 'focus' : ''}"><td data-c="name"><div class="bm"><span class="nm" title="${esc(r.sub || '')}">${esc(r.name)}</span><a class="tk" href="https://finance.yahoo.com/quote/${encodeURIComponent(r.ticker)}" target="_blank" rel="noopener" title="Open a quote page">${esc(r.ticker)}</a>${flag}${r.custom ? `<button type="button" class="rm" data-rm="${esc(r.ticker)}" title="Remove" aria-label="Remove ${esc(r.ticker)}">×</button>` : ''}</div></td>`;
+      body += COLS.slice(1).map(c => (bandStart.has(c.k) ? SP('td') : '') + cell(c.k, m).replace(/^<td class="gs-[a-zA-Z0-9]+">/, '<td>').replace('<td', `<td data-c="${c.k}"`)).join('') + '</tr>';
     }
   }
-  tbl.tBodies[0].innerHTML = body || `<tr class="empty-row"><td colspan="${COLS.length}">Nothing matches “${esc(MK.q)}”.</td></tr>`;
-  // Light group separators down the table
-  tbl.querySelectorAll('tbody tr:not(.g)').forEach(tr => [...tr.children].forEach((td, i) => { if (i && bandStart.has(COLS[i].k)) td.classList.add('gs'); }));
+  tbl.tBodies[0].innerHTML = body || `<tr class="empty-row"><td colspan="${nCols}">Nothing matches “${esc(MK.q)}”.</td></tr>`;
+  $('mkRangeTip').hidden = true;
+  if (MK.hc) liftColumn(MK.hc);
+}
+// Pointing at a column lifts it from the heading all the way down (the benchmark names stay put)
+function liftColumn(k) {
+  const tbl = $('mkTable');
+  tbl.querySelectorAll('.hc').forEach(el => el.classList.remove('hc'));
+  MK.hc = k && k !== 'name' ? k : null;
+  if (MK.hc) tbl.querySelectorAll(`th[data-k="${MK.hc}"], td[data-c="${MK.hc}"]`).forEach(el => el.classList.add('hc'));
+}
+// The 52-week box: low and high with their dates, and where the last close sits between them
+function rangeTipHtml(r, m) {
+  const pos = Math.max(0, Math.min(1, m.rangePct)), up = m.last / m.lo52 - 1, down = 1 - m.last / m.hi52;
+  const where = down < 0.0005 ? 'at its 52-week high' : up < 0.0005 ? 'at its 52-week low' : `${fmtPctU(up)} above the low, ${fmtPctU(down)} below the high`;
+  return `<b>${esc(r.name)}</b> <span class="k">${esc(r.ticker)} · last 52 weeks</span>
+    <div class="rt-bar"><i style="left:${(pos * 100).toFixed(1)}%"></i></div>
+    <div class="rt-ends"><span>Low <b>${fmtNum(m.lo52)}</b><br>${fmtShort(m.lo52D)}</span><span>High <b>${fmtNum(m.hi52)}</b><br>${fmtShort(m.hi52D)}</span></div>
+    <div class="rt-last">Last close <b>${fmtNum(m.last)}</b>, ${where}</div>`;
 }
 function highlightRow() { $('mkTable').querySelectorAll('tbody tr[data-tk]').forEach(tr => tr.classList.toggle('focus', tr.dataset.tk === MK.focus)); }
 
@@ -1790,6 +1839,18 @@ function wireMarkets() {
     else { MK.sort.key = k; MK.sort.dir = k === 'name' ? 'asc' : 'desc'; }
     renderTable();
   });
+  $('mkTable').addEventListener('pointerover', e => {
+    const c = e.target.closest('th[data-k], td[data-c]');
+    if (c) { const k = c.dataset.k || c.dataset.c; if (k !== MK.hc) liftColumn(k); }
+  });
+  $('mkTable').addEventListener('pointerleave', () => { liftColumn(null); $('mkRangeTip').hidden = true; });
+  $('mkTable').tBodies[0].addEventListener('pointermove', e => {
+    const td = e.target.closest('td[data-c="rangePct"]'), tip = $('mkRangeTip');
+    const r = td && MK.rows.find(x => x.ticker === td.parentElement.dataset.tk), m = r && DATA.metrics(r.ticker);
+    if (!m || !ok(m.lo52) || !ok(m.hi52) || !ok(m.last)) { tip.hidden = true; return; }
+    if (tip.dataset.tk !== r.ticker) { tip.innerHTML = rangeTipHtml(r, m); tip.dataset.tk = r.ticker; }
+    showTip(tip, tip.innerHTML, e);
+  });
   $('mkTable').tBodies[0].addEventListener('click', e => {
     const rm = e.target.closest('[data-rm]');
     if (rm) { writeCustom(readCustom().filter(c => c.ticker !== rm.dataset.rm)); return; }
@@ -1809,7 +1870,7 @@ function wireMarkets() {
     }
     writeCustom([...readCustom(), { ticker: t, name: name || (DATA.meta(t) || {}).name || '' }]);
     $('mkAddTicker').value = ''; $('mkAddName').value = '';
-    say('ok', `Added ${t}. To keep it in the daily feed, add it to watchlist.json.`);
+    say('ok', `Added ${t}.`);
   };
   $('mkAddGo').addEventListener('click', add);
   ['mkAddTicker', 'mkAddName'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') add(); }));
