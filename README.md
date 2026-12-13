@@ -20,7 +20,7 @@ The live page and data are at `https://devanaire02.github.io/markets-dashboard/`
 
 ## Working on the page
 
-- Edit `src/dashboard.html` (and `pipeline/` for the data). Never edit `index.html`; the job rebuilds it.
+- Edit `src/dashboard.html` (and `pipeline/` for the data). Never edit `index.html`; the job rebuilds it. A push that changes the page but not the ticker lists or `pipeline/` rebuilds the page from the saved data in under a minute, without pulling prices.
 - Build a copy to look at: `python3 pipeline/build.py --page-only` (from `data.json`), or before live data exists: `python3 tests/make_sample_feed.py` then `python3 pipeline/build.py --page-only --feed tests/sample_data.json --out /tmp/preview.html`. A sample build says "Sample figures for layout only" on the page.
 - The page checks GitHub for newer data whenever a newer close should exist, keeps the newest copy in the browser, and always prefers real data over a sample, so an emailed copy keeps itself current.
 - Present mode (both tabs): **Present** or P to start; → / Space / Page Down next; ← / Page Up back; F or Esc for the full view.

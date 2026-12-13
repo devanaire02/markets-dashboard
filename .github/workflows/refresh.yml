@@ -7,7 +7,7 @@ on:
   workflow_dispatch: {}       # "Run workflow" button for a manual refresh
   push:
     branches: [main]
-    paths: ['watchlist.json', 'universe.json', 'pipeline/**', 'src/**']   # a new ticker or page change refreshes right away
+    paths: ['watchlist.json', 'universe.json', 'pipeline/**', 'src/**']   # a new ticker refreshes right away; a page-only change just rebuilds the page
 
 permissions:
   contents: write
@@ -28,9 +28,23 @@ jobs:
       - name: Test the pipeline
         run: python -m unittest discover -s tests
       - name: Pull prices and rebuild
-        run: python -u pipeline/build.py
+        run: |
+          # A push that leaves the ticker lists and the pipeline alone (a page edit, say) rebuilds
+          # the page from the saved data: no price pull, so it never uses up the hourly data allowance.
+          if [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            changed=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' 2>/dev/null || true)
+            if [ -n "$changed" ] && ! echo "$changed" | grep -qE '^(watchlist\.json|universe\.json|pipeline/)'; then
+              echo "No ticker or pipeline change: rebuilding the page from the saved data (no price pull)."
+              python -u pipeline/build.py --page-only
+              exit 0
+            fi
+          fi
+          python -u pipeline/build.py
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
       - name: Save the new data
         run: |
           git config user.name "markets-dashboard-bot"
