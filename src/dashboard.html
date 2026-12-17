@@ -6,24 +6,24 @@
 <title>Markets Dashboard · A.A.I. Research Intelligence</title>
 <!-- Source: github.com/devanaire02/markets-dashboard (src/dashboard.html). index.html is built from this file plus the day's data. -->
 <style>
-/* Fonts are built in (Archivo and Spectral, latin), so the page looks the same offline */
+/* Fonts are built in (Archivo and Newsreader, latin), so the page looks the same offline */
 /*@FONTS@*/
 
-/* ══ Theme: A.A.I. blue & orange (shared with the drawdowns tracker) ══ */
+/* ══ Theme: A.A.I. off-white and onyx (shared with the estate tools and the drawdowns tracker). Gold = up, copper = down ══ */
 :root {
-  --bg:#f4f6fa; --panel:#ffffff; --ink:#111a3a; --muted:#5d6784; --rule:#dde2ec; --grid:#e9edf4; --zero:#8a93ab;
-  --up:#2f5fe0; --down:#e5702a; --dot:#ff8a3d; --hl:#2f5fe0;
+  --bg:#faf7f0; --panel:#fffdf8; --upm:#b98f42; --gold:#80591a; --hair:rgba(60,48,20,.16); --ink:#151515; --muted:#5f5a50; --rule:#e2dbcc; --grid:#ece6da; --zero:#8a857b;
+  --up:#80591a; --down:#9f4a14; --dot:#b0571c; --hl:#80591a;
   --dim: color-mix(in oklab, var(--ink) 13%, var(--bg));
-  --bar-bg:#101a42; --bar-ink:#ffffff; --bar-muted:#a4b3de;
-  --side-a:#0f1840; --side-b:#20338a; --side-ink:#ffffff; --side-muted:#aebae0;
-  --pos-hi:#7fcbff; --neg-hi:#ffa462; --side-hl:#7fcbff;
-  --display:'Spectral', Georgia, serif; --ui:'Archivo', system-ui, sans-serif;
+  --bar-bg:#171717; --bar-ink:#ffffff; --bar-muted:#bfbab0;
+  --side-a:#171717; --side-b:#2b2a28; --side-ink:#fffdf8; --side-muted:#dcd6c8;
+  --pos-hi:#dcbc7c; --neg-hi:#eea36c; --side-hl:#dcbc7c;
+  --display:'Newsreader', Georgia, serif; --ui:'Archivo', system-ui, sans-serif;
   --padx: clamp(1.25rem, 3vw, 3.5rem); --pt: clamp(1.2rem, 2.4vh, 2.6rem);
   --ease: cubic-bezier(.3,.6,.2,1);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: clamp(15px, 0.55vw + 8px, 19px); }
-body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(165deg, #fffefb, #f6f1e6) fixed; color: var(--ink); font-family: var(--ui); -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--hl); outline-offset: 3px; }
 [hidden] { display: none !important; }
@@ -31,42 +31,55 @@ button, input, select { font: inherit; color: inherit; }
 .up { color: var(--up); } .dn { color: var(--down); }
 
 /* ── Top bar ── */
-.topbar { display: flex; align-items: center; gap: 2rem; padding: 0 var(--padx); height: 3.6rem; background: var(--bar-bg); color: var(--bar-ink); }
-.brand { display: flex; align-items: center; gap: .7rem; white-space: nowrap; }
-.brand .mark { width: 1.9rem; height: 1.9rem; border-radius: .45rem; display: grid; place-items: center; background: rgba(255,255,255,.12); }
-.brand .mark svg { width: 1.2rem; height: 1.2rem; }
-.brand .mark path { stroke: var(--pos-hi); }
-.brand .name { font-family: var(--display); font-weight: 400; font-size: 1.12rem; letter-spacing: .01em; }
-.doors { display: flex; gap: .15rem; }
-.door { background: none; border: 0; padding: .55rem .8rem; font-size: .86rem; cursor: pointer; color: var(--bar-muted); border-radius: .4rem; text-decoration: none; white-space: nowrap; transition: background-color .2s ease, color .2s ease; }
+.topbar { display: flex; align-items: center; gap: 2.4rem; padding: 0 var(--padx); height: 4.2rem; background: linear-gradient(100deg, #171717, #2b2a28 60%, #171717); color: var(--bar-ink); }
+.brand { display: flex; align-items: center; gap: .85rem; white-space: nowrap; }
+.brand .mark { display: block; width: 2.5rem; height: 2.5rem; flex: none; }
+.brand .mark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.brand .mark path { fill: none; stroke: var(--pos-hi); stroke-width: 1.6; }
+.brand .name { font-family: var(--ui); font-weight: 400; font-size: .8rem; font-stretch: 122%; letter-spacing: .15em; text-transform: uppercase; color: var(--pos-hi); }
+.brand .name b { font-weight: 500; color: var(--bar-ink); }
+.doors { display: flex; gap: .4rem; padding-left: 1.6rem; border-left: 1px solid rgba(220,188,124,.38); }
+.door { background: none; border: 1px solid transparent; padding: .5rem .95rem; font-size: .92rem; cursor: pointer; color: var(--bar-muted); text-decoration: none; white-space: nowrap; transition: border-color .25s ease, color .25s ease; }
 .door:hover { color: var(--bar-ink); }
-.door[aria-current="page"] { background: rgba(255,255,255,.14); color: var(--bar-ink); }
+.door[aria-current="page"] { border-color: rgba(220,188,124,.55); color: var(--bar-ink); }
 .topbar .when { margin-left: auto; color: var(--bar-muted); font-size: .84rem; white-space: nowrap; }
 
 /* ── Markets: chart on the left, deep panel of key figures on the right ── */
 .mk-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 26rem); gap: 0 clamp(1.5rem, 2.8vw, 3.5rem); padding-left: var(--padx); }
 .mk-main { padding: var(--pt) 0 1rem; min-width: 0; display: flex; flex-direction: column; }
 .where { margin: 0 0 .55rem; font-size: .95rem; color: var(--muted); }
-.headline { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(2.1rem, 2.6vw + .5rem, 3.8rem); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; max-width: 30ch; }
+.headline { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(2.3rem, 2.7vw + .6rem, 4.3rem); line-height: 1.04; letter-spacing: -.022em; text-wrap: balance; max-width: 26ch; }
+.headline em { font-style: italic; color: var(--gold); }
 .mk-bar { display: flex; align-items: center; gap: .6rem 1.3rem; flex-wrap: wrap; margin: 1.3rem 0 .5rem; }
 .views { display: flex; gap: 1.2rem; }
 .views button { background: none; border: 0; padding: .3rem 0; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; font-size: .92rem; }
 .views button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
-.present-btn { border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: .5rem; padding: .36rem .85rem; font-size: .86rem; cursor: pointer; }
+.present-btn { border: 0; background: #dcbc7c; color: #151515; padding: .5rem 1.15rem; font-size: .9rem; font-weight: 500; cursor: pointer; transition: background-color .25s ease; }
+.present-btn:hover { background: #e6cc95; }
 .present-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.alt { display: flex; align-items: stretch; gap: clamp(.5rem, .8vw, 1rem); border-top: 1px solid var(--hair); padding-top: .85rem; margin-top: .7rem; }
+.alt > p { margin: 0; align-self: center; min-width: 8.2rem; font: italic 300 clamp(1.15rem, .7vw + .7rem, 1.55rem)/1.1 var(--display); color: var(--gold); }
+.alt button { display: flex; align-items: center; gap: .75rem; flex: 1 1 0; min-width: 0; max-width: 19rem; text-align: left; cursor: pointer; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); padding: .5rem .95rem .5rem .6rem; transition: background-color .3s ease, border-color .3s ease, color .3s ease; }
+.alt button:hover { border-color: #b98f42; }
+.alt button[aria-pressed="true"] { background: #171717; border-color: #171717; color: var(--side-ink); }
+.alt svg { width: clamp(3.4rem, 3.6vw, 4.6rem); height: auto; flex: none; }
+.alt b { display: block; font-weight: 500; font-size: .92rem; line-height: 1.25; }
+.alt small { display: block; font-size: .8rem; line-height: 1.3; color: var(--muted); }
+.alt button[aria-pressed="true"] small { color: var(--side-muted); }
+@media (max-width: 1500px) { .alt svg { display: none; } .alt > p { min-width: 6.6rem; } }
 .legend { margin-left: auto; display: flex; gap: .35rem 1.1rem; flex-wrap: wrap; font-size: .84rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: .4rem; }
 .figure { position: relative; flex: 1; min-height: clamp(21rem, 50vh, 42rem); }
 .figure svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 svg text { font-family: var(--ui); fill: var(--muted); }
-.tip { position: absolute; pointer-events: none; z-index: 5; background: var(--panel); border: 1px solid var(--rule); border-radius: .5rem; padding: .55rem .75rem; font-size: .84rem; line-height: 1.5; box-shadow: 0 8px 28px rgba(17,26,58,.13); min-width: 11rem; }
+.tip { position: absolute; pointer-events: none; z-index: 5; background: var(--panel); border: 1px solid var(--rule); border-radius: .5rem; padding: .55rem .75rem; font-size: .84rem; line-height: 1.5; box-shadow: 0 8px 28px rgba(23,23,23,.13); min-width: 11rem; }
 .tip b { font-weight: 650; }
 .tip .k { color: var(--muted); }
 .tip .sw { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .4rem; vertical-align: -.02rem; }
 
 /* Chart marks */
-.ln { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; transition: stroke .5s ease, stroke-width .3s ease, opacity .5s ease; }
-.ln.focus { stroke-width: 3.2; }
+.ln { fill: none; stroke-width: var(--w, 2.2); stroke-linejoin: round; stroke-linecap: round; transition: stroke .5s ease, stroke-width .3s ease, opacity .5s ease; }
+.ln.focus { stroke-width: calc(var(--w, 2.2) + 1px); }
 .ln.dim { stroke: var(--dim) !important; }
 .ln.gone, .lbl.gone, .end.gone { opacity: 0; }
 .lbl text { transition: fill .5s ease; }
@@ -95,7 +108,7 @@ svg text { font-family: var(--ui); fill: var(--muted); }
 .big { display: block; width: calc(100% + 1rem); text-align: left; border: 0; background: none; color: inherit; cursor: pointer; border-radius: .6rem; padding: .35rem .5rem; margin: -.35rem -.5rem; transition: background-color .25s ease; }
 .big:hover { background: rgba(255,255,255,.06); }
 .big .lbl { display: block; color: var(--side-muted); font-size: 1rem; margin: 0 0 .35rem; }
-.big .num { display: block; font-weight: 700; font-variation-settings: "wdth" 72; line-height: .9; letter-spacing: -.02em; font-size: clamp(4.2rem, 6vw, 8rem); color: var(--pos-hi); transition: color .4s ease; }
+.big .num { display: block; font-family: var(--display); font-weight: 300; line-height: .95; letter-spacing: -.03em; font-size: clamp(4.4rem, 6.2vw, 8.4rem); color: var(--pos-hi); transition: color .4s ease; }
 .big[data-sign="neg"] .num { color: var(--neg-hi); }
 .big[data-sign=""] .num { color: var(--side-ink); }
 .big .sub { display: block; margin-top: .6rem; font-size: .95rem; line-height: 1.45; opacity: .92; }
@@ -106,9 +119,9 @@ svg text { font-family: var(--ui); fill: var(--muted); }
 .fig:hover { background: rgba(255,255,255,.06); }
 .fig[aria-pressed="true"] { background: rgba(255,255,255,.11); box-shadow: inset 3px 0 0 var(--side-hl); }
 .fig .k { color: var(--side-muted); font-size: .9rem; line-height: 1.3; }
-.fig .v { order: -1; font-weight: 700; font-variation-settings: "wdth" 78; font-size: clamp(1.8rem, 1.5vw + .8rem, 2.6rem); line-height: 1; white-space: nowrap; }
+.fig .v { order: -1; font-family: var(--display); font-weight: 300; letter-spacing: -.02em; font-size: clamp(2rem, 1.7vw + .9rem, 3rem); line-height: 1; white-space: nowrap; }
 .fig .v .neg { color: var(--neg-hi); } .fig .v .pos { color: var(--pos-hi); }
-.fig .v small { color: var(--side-muted); font-size: .85rem; font-weight: 500; font-variation-settings: "wdth" 100; margin-left: .35rem; }
+.fig .v small { color: var(--side-muted); font-family: var(--ui); letter-spacing: 0; font-size: .85rem; font-weight: 500; margin-left: .35rem; }
 /* Line key: which chart line a figure belongs to, drawn on the chart's own light background so every line color reads on
    the navy panel. The number keeps its up/down color; the key carries identity. Only while the chart shows lines. */
 .lk { display: inline-flex; align-items: center; justify-content: center; width: 1.85rem; height: 1rem; margin-right: .5rem; vertical-align: -.16rem; border-radius: .5rem; background: var(--bg); }
@@ -169,8 +182,8 @@ table.mk tr.g td span { font-family: var(--ui); font-size: .8rem; color: var(--m
 table.mk tbody tr:not(.g):hover td[data-c] { background: color-mix(in oklab, var(--up) 4%, var(--panel)); }
 table.mk tbody tr.focus td[data-c] { background: color-mix(in oklab, var(--up) 8%, var(--panel)); }
 table.mk td[data-c], table.mk th[data-k] { transition: background-color .22s ease, box-shadow .22s ease, transform .22s var(--ease), color .22s ease, border-color .22s ease; }
-table.mk th.hc { color: var(--ink); background: var(--lift); box-shadow: 0 3px 8px -4px rgba(17,26,58,.28); transform: translateY(-1px); }
-table.mk tbody td.hc, table.mk tbody tr:not(.g):hover td.hc { background: var(--lift); box-shadow: 0 3px 8px -4px rgba(17,26,58,.28); transform: translateY(-1px); }
+table.mk th.hc { color: var(--ink); background: var(--lift); box-shadow: 0 3px 8px -4px rgba(23,23,23,.28); transform: translateY(-1px); }
+table.mk tbody td.hc, table.mk tbody tr:not(.g):hover td.hc { background: var(--lift); box-shadow: 0 3px 8px -4px rgba(23,23,23,.28); transform: translateY(-1px); }
 table.mk tbody tr:not(.g):hover td.hc { background: color-mix(in oklab, var(--up) 20%, var(--panel)); }
 @media (prefers-reduced-motion: reduce) { table.mk td[data-c], table.mk th[data-k] { transition: none; } table.mk .hc { transform: none !important; } }
 table.mk td[data-c="rangePct"] { cursor: default; }
@@ -223,13 +236,13 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 /* ════ Risk & return tab: the old tab's styles, mapped onto the A.A.I. blue & orange tokens ════ */
 #viewRR {
   --rr-scale: 1.12;
-  --green-900:#101a42; --green-800:#1b2f8f; --green-700:#2f5fe0; --green-600:#2f5fe0; --green-500:#4f7ae6; --green-300:#a9bdf3; --green-100:#e3eafc; --green-50:#f0f4fe;
-  --gold-700:#b9561a; --gold-500:#e5702a; --gold-100:#e6edfc;
-  --red-700:#b9561a; --red-600:#e5702a; --red-500:#ff8a3d; --red-100:#eef1f6; --red-50:#f4f6fa;
-  --pos-700:#2f5fe0; --pos-600:#2f5fe0; --neg-700:#c75a1c; --neg-600:#e5702a; --navy:#111a3a;
-  --gray-900:#111a3a; --gray-800:#1d2747; --gray-700:#3a4466; --gray-600:#4f5a7a; --gray-500:#5d6784; --gray-400:#8a93ab; --gray-300:#c3c9d8; --gray-200:#dde2ec; --gray-100:#eef1f6; --gray-50:#f4f6fa;
-  --white:#ffffff; --border:#dde2ec; --border-dark:#c3c9d8;
-  --shadow-sm:none; --shadow-md:0 4px 16px rgba(17,26,58,.08); --shadow-lg:0 12px 32px rgba(17,26,58,.12);
+  --green-900:#171717; --green-800:#2b2a28; --green-700:#80591a; --green-600:#80591a; --green-500:#9a7330; --green-300:#e3cf9f; --green-100:#f1ebdf; --green-50:#f7f2e7;
+  --gold-700:#9f4a14; --gold-500:#b0571c; --gold-100:#f4ecd9;
+  --red-700:#9f4a14; --red-600:#b0571c; --red-500:#b0571c; --red-100:#f4efe5; --red-50:#faf7f0;
+  --pos-700:#80591a; --pos-600:#80591a; --neg-700:#9f4a14; --neg-600:#b0571c; --navy:#151515;
+  --gray-900:#151515; --gray-800:#222120; --gray-700:#3a3733; --gray-600:#4d4943; --gray-500:#5f5a50; --gray-400:#8a857b; --gray-300:#cfc7b7; --gray-200:#e2dbcc; --gray-100:#f4efe5; --gray-50:#faf7f0;
+  --white:#ffffff; --border:#e2dbcc; --border-dark:#cfc7b7;
+  --shadow-sm:none; --shadow-md:0 4px 16px rgba(23,23,23,.08); --shadow-lg:0 12px 32px rgba(23,23,23,.12);
   --radius-sm:.3rem; --radius:.5rem; --radius-lg:.6rem;
   --font-serif:var(--display); --font-sans:var(--ui); --font-mono:var(--ui);
   font-family: var(--ui);
@@ -277,8 +290,8 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
   background: var(--green-50); border: 1px solid var(--green-100); border-radius: 20px;
   font-size: calc(11.5px * var(--rr-scale)); color: var(--green-800); font-family: var(--font-mono); white-space: nowrap;
 }
-#viewRR .status-pill.warn { background: var(--gold-100); border-color: #f0d96c; color: var(--gold-700); }
-#viewRR .status-pill.err { background: var(--red-100); border-color: #f5b8b3; color: var(--red-700); }
+#viewRR .status-pill.warn { background: var(--gold-100); border-color: #dcc38e; color: var(--gold-700); }
+#viewRR .status-pill.err { background: var(--red-100); border-color: #e6c6a0; color: var(--red-700); }
 #viewRR .spin {
   width: 10px; height: 10px; border: 1.5px solid currentColor; border-right-color: transparent;
   border-radius: 50%; display: inline-block; animation: spin 0.8s linear infinite; flex-shrink: 0;
@@ -330,7 +343,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
   animation: fadeUp 0.45s var(--ease);
 }
 #viewRR .card-head {
-  background: linear-gradient(180deg, #fafcfb 0%, #f3f8f5 100%);
+  background: linear-gradient(180deg, #fffdf8 0%, #f6f1e6 100%);
   border-bottom: 1px solid var(--border); padding: 12px 18px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
@@ -364,11 +377,11 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR #rrSvg .tick { font-size: calc(10.5px * var(--rr-scale)); fill: var(--gray-500); }
 #viewRR #rrSvg .lbl { font-size: calc(12px * var(--rr-scale)); font-weight: 600; fill: var(--gray-900); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
 #viewRR #rrSvg .lbl.m { fill: var(--gray-700); font-weight: 600; font-size: calc(10.5px * var(--rr-scale)); }
-#viewRR #rrSvg .hint { font-family: var(--font-sans); font-size: calc(11px * var(--rr-scale)); font-style: italic; fill: #a3aab5; pointer-events: none; }
+#viewRR #rrSvg .hint { font-family: var(--font-sans); font-size: calc(11px * var(--rr-scale)); font-style: italic; fill: #a39b8c; pointer-events: none; }
 #viewRR #rrSvg .guide { pointer-events: none; transition: opacity 0.2s var(--ease); }
-#viewRR #rrSvg .co-eyebrow { font-size: calc(10px * var(--rr-scale)); font-weight: 600; fill: #b08400; letter-spacing: 0.06em; }
-#viewRR #rrSvg .co-main { font-size: calc(11.5px * var(--rr-scale)); font-weight: 600; fill: #111827; }
-#viewRR #rrSvg .co-sub { font-size: calc(11px * var(--rr-scale)); fill: #4b5563; }
+#viewRR #rrSvg .co-eyebrow { font-size: calc(10px * var(--rr-scale)); font-weight: 600; fill: #80591a; letter-spacing: 0.06em; }
+#viewRR #rrSvg .co-main { font-size: calc(11.5px * var(--rr-scale)); font-weight: 600; fill: #151515; }
+#viewRR #rrSvg .co-sub { font-size: calc(11px * var(--rr-scale)); fill: #4d4943; }
 #viewRR #rrSvg .pt { cursor: pointer; transition: opacity 0.2s var(--ease); }
 #viewRR #rrSvg .pt:focus { outline: none; }
 #viewRR #rrSvg.dim .pt, #viewRR #rrSvg.dim .lbl, #viewRR #rrSvg.dim .curve, #viewRR #rrSvg.dim .guide { opacity: 0.28; }
@@ -406,7 +419,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR #rangeSvg .val.neg { fill: var(--neg-700); }
 #viewRR #rangeSvg .xl { font-size: calc(11px * var(--rr-scale)); font-weight: 600; fill: var(--gray-900); }
 #viewRR #rangeSvg .xl.m { fill: var(--gray-700); font-size: calc(10.5px * var(--rr-scale)); }
-#viewRR #rangeSvg .zone { font-family: var(--font-sans); font-size: calc(10.5px * var(--rr-scale)); font-style: italic; fill: #b9604f; }
+#viewRR #rangeSvg .zone { font-family: var(--font-sans); font-size: calc(10.5px * var(--rr-scale)); font-style: italic; fill: #9f4a14; }
 #viewRR #rangeSvg .ptitle { font-family: var(--font-serif); font-size: calc(13px * var(--rr-scale)); font-weight: 600; fill: var(--gray-900); }
 #viewRR #rangeSvg .axis-title { font-family: var(--font-sans); font-size: calc(11.5px * var(--rr-scale)); fill: var(--gray-600); font-weight: 500; }
 #viewRR #rangeSvg .cap { font-family: var(--font-sans); font-size: calc(11px * var(--rr-scale)); fill: var(--gray-500); }
@@ -423,7 +436,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR .insight { border-left: 4px solid var(--gold-500); }
 #viewRR .insight .card-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: center; }
 #viewRR .cmp {
-  border: 1.5px dashed #e3c35a; background: #fffdf5; border-radius: 10px;
+  border: 1.5px dashed #cfae6f; background: #fffdf5; border-radius: 10px;
   padding: 11px 15px 12px; width: 312px; animation: fadeUp 0.35s var(--ease);
 }
 #viewRR .cmp-eyebrow { font: 600 10px var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-700); }
@@ -431,7 +444,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR .cmp-big small { font-family: var(--font-sans); font-size: calc(12.5px * var(--rr-scale)); font-weight: 500; color: var(--gray-600); margin-left: 4px; }
 #viewRR .cmp-sub { font-size: calc(12.5px * var(--rr-scale)); color: var(--gray-600); line-height: 1.45; }
 #viewRR .cmp-rows {
-  margin-top: 9px; padding-top: 8px; border-top: 1px dotted #e8d18a;
+  margin-top: 9px; padding-top: 8px; border-top: 1px dotted #dcc38e;
   display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font: 11.5px var(--font-mono); color: var(--gray-600);
 }
 #viewRR .cmp-rows .r { text-align: right; font-weight: 600; color: var(--gray-900); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -454,7 +467,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR table.mkt thead th.sorted-asc::after { content: ' \25B4'; color: var(--green-700); }
 #viewRR table.mkt thead th.sorted-desc::after { content: ' \25BE'; color: var(--green-700); }
 #viewRR table.mkt tbody tr { border-bottom: 1px solid var(--gray-100); transition: background 0.15s; cursor: pointer; }
-#viewRR table.mkt tbody tr:hover, #viewRR table.mkt tbody tr.hl { background: #f6faf7; }
+#viewRR table.mkt tbody tr:hover, #viewRR table.mkt tbody tr.hl { background: #f7f2e7; }
 #viewRR table.mkt tbody tr.pinned { background: var(--gold-100); }
 #viewRR table.mkt tbody tr.grp td {
   background: var(--gray-50); font-family: var(--font-mono); font-size: calc(10.5px * var(--rr-scale)); text-transform: uppercase;
@@ -577,9 +590,9 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR .headline em { font-style: normal; color: var(--up); }
 #viewRR .headline .dn { color: var(--down); }
 .rr-bar { margin: clamp(1rem, 2.2vh, 1.7rem) 0 clamp(.7rem, 1.6vh, 1.3rem); }
-.rr-seg { display: inline-flex; gap: .15rem; background: #e9ecf3; border-radius: .55rem; padding: .18rem; }
+.rr-seg { display: inline-flex; gap: .15rem; background: #efe9dd; border-radius: .55rem; padding: .18rem; }
 .rr-seg button { border: 0; background: none; padding: .3rem .72rem; border-radius: .42rem; font-size: .86rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
-.rr-seg button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(17,26,58,.12); }
+.rr-seg button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(23,23,23,.12); }
 .rr-key { margin-left: auto; display: flex; gap: .3rem 1rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
 .rr-key span { display: inline-flex; align-items: center; gap: .38rem; }
 .rr-key i { width: .7rem; height: .7rem; border-radius: 2px; }
@@ -594,7 +607,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 /* The trade-off: what $1M grew to above each mix, its worst fall below (two charts, one per measure) */
 .lad { position: relative; flex: 1; min-height: 26rem; display: grid; grid-template-columns: minmax(7rem, 10rem) repeat(8, minmax(0, 1fr)); grid-template-rows: minmax(10rem, 1.35fr) auto minmax(7rem, 1fr); column-gap: .35rem; }
 .lad-band { grid-row: 1 / 4; border-radius: .9rem; transition: background-color .35s ease; pointer-events: none; }
-.lad-band.is-sel { background: #e6ebf7; }
+.lad-band.is-sel { background: #f1ebdf; }
 .lad-lab { grid-column: 1; align-self: start; padding: .6rem .8rem 0 0; font-size: .86rem; color: var(--muted); line-height: 1.35; }
 .lad-lab b { display: block; font-size: 1rem; font-weight: 600; margin-bottom: .15rem; }
 .lad-lab.r1 { grid-row: 1; } .lad-lab.r1 b { color: var(--up); }
@@ -604,7 +617,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 .lad-mid { grid-row: 2; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .7rem 0 .6rem; border: 0; background: none; cursor: pointer; color: inherit; }
 .lad-bar { position: absolute; left: 50%; width: min(46%, 4.4rem); transform: translateX(-50%); transition: height 1s var(--ease); }
 .lad-bar.up { bottom: 0; background: var(--up); border-radius: 4px 4px 0 0; overflow: hidden; }
-.lad-bar.up i { position: absolute; left: 0; right: 0; bottom: 0; background: #c8d5fb; transition: height 1s var(--ease); }
+.lad-bar.up i { position: absolute; left: 0; right: 0; bottom: 0; background: #ecdcb5; transition: height 1s var(--ease); }
 .lad-bar.dn { top: 0; background: var(--down); border-radius: 0 0 4px 4px; }
 .lad-val { position: absolute; left: -.1rem; right: -.1rem; text-align: center; transition: bottom 1s var(--ease), top 1s var(--ease), opacity .5s ease .45s; }
 .lad-val b { display: block; white-space: nowrap; font-weight: 700; font-variation-settings: "wdth" 80; font-size: clamp(1.05rem, 1.15vw + .2rem, 1.75rem); line-height: 1.05; letter-spacing: -.01em; color: var(--ink); }
@@ -612,14 +625,14 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 .lad-val small span { display: inline-block; white-space: nowrap; }
 .lad-nm { font-size: .8rem; color: var(--muted); min-height: 1.1em; text-align: center; line-height: 1.2; transition: color .5s ease; }
 .lad-mid .dnt { max-width: 94%; }
-.lad-mid.is-sel .dnt { box-shadow: 0 0 0 3px #e6ebf7, 0 0 0 5.5px var(--up); }
+.lad-mid.is-sel .dnt { box-shadow: 0 0 0 3px #f1ebdf, 0 0 0 5.5px var(--up); }
 .lad-mid.is-sel .lad-nm { color: var(--ink); font-weight: 600; }
 .lad-top.hide .lad-val, .lad-bot.hide .lad-val { opacity: 0; transition-delay: 0s; }
 .lad-top.hide .lad-bar, .lad-bot.hide .lad-bar, .lad-top.hide .lad-bar i { height: 0 !important; }
 .lad-mid.hide { cursor: default; }
-.lad-mid.hide .dnt path { fill: #d9dde5; }
-.lad-mid.hide .dnt text { fill: #a3aabb !important; }
-.lad-mid.hide .lad-nm { color: #a3aabb; }
+.lad-mid.hide .dnt path { fill: #ddd6c7; }
+.lad-mid.hide .dnt text { fill: #a39b8c !important; }
+.lad-mid.hide .lad-nm { color: #a39b8c; }
 .lad-base { grid-row: 1; grid-column: 1 / -1; position: relative; z-index: 1; pointer-events: none; --b: 30%; }
 .lad-base i { position: absolute; left: 0; right: 0; height: 1px; background: var(--zero); bottom: var(--b); transition: bottom 1s var(--ease); }
 .lad-base span { position: absolute; left: 0; bottom: calc(var(--b) + .3rem); font-size: .76rem; color: var(--muted); white-space: nowrap; transition: bottom 1s var(--ease); }
@@ -628,10 +641,10 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 .ride { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .ride-pick { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .4rem; margin: .1rem 0 .7rem; }
 .ride-pick button { border: 0; background: none; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .45rem 0 .4rem; border-radius: .8rem; transition: background-color .3s ease; }
-.ride-pick button:hover { background: #eceff6; }
+.ride-pick button:hover { background: #f1ebdf; }
 .ride-pick .dnt { width: clamp(3.6rem, min(5vw, 9vh), 6rem); max-width: 90%; }
-.ride-pick button.is-sel { background: #e6ebf7; }
-.ride-pick button.is-sel .dnt { box-shadow: 0 0 0 3px #e6ebf7, 0 0 0 5.5px var(--up); }
+.ride-pick button.is-sel { background: #f1ebdf; }
+.ride-pick button.is-sel .dnt { box-shadow: 0 0 0 3px #f1ebdf, 0 0 0 5.5px var(--up); }
 .ride-pick button.is-sel .lad-nm { color: var(--ink); font-weight: 600; }
 .ride-charts { position: relative; flex: 1; display: grid; grid-template-rows: minmax(15rem, 1.75fr) minmax(9rem, 1fr); gap: .3rem; min-height: 27rem; }
 .ride-ch { position: relative; min-height: 0; }
@@ -639,9 +652,9 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 .ride-ch svg text { font-size: .74rem; }
 .ride-t { position: absolute; left: 3.9rem; top: 0; font-size: .95rem; font-weight: 600; z-index: 2; pointer-events: none; }
 .ride-t span { font-weight: 400; color: var(--muted); font-size: .84rem; margin-left: .5rem; }
-.ride-o { fill: none; stroke: #c9cfdc; stroke-width: 1.3; }
+.ride-o { fill: none; stroke: #d0c8b8; stroke-width: 1.3; }
 .ride-s { fill: none; stroke: var(--up); stroke-width: 2.6; stroke-linejoin: round; }
-.ride-ua { fill: #fbd9c3; }
+.ride-ua { fill: #f1d5bd; }
 .ride-ul { fill: none; stroke: var(--down); stroke-width: 1.8; stroke-linejoin: round; }
 .ride-draw { transition: clip-path 1.4s var(--ease); }
 .ride-late { transition: opacity .5s ease 1.2s; }
@@ -649,7 +662,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 .ride-ch svg .ann-v { fill: var(--ink); font-weight: 700; font-size: .95rem; }
 .ride-ch svg .ann-t { fill: var(--ink); font-size: .78rem; }
 .ride-xh line { stroke: var(--ink); stroke-width: 1; opacity: .35; }
-.rr-tip { position: absolute; pointer-events: none; z-index: 5; background: var(--panel); border: 1px solid var(--rule); border-radius: .5rem; padding: .5rem .7rem; font-size: .84rem; line-height: 1.45; box-shadow: 0 6px 22px rgba(17,26,58,.12); white-space: nowrap; }
+.rr-tip { position: absolute; pointer-events: none; z-index: 5; background: var(--panel); border: 1px solid var(--rule); border-radius: .5rem; padding: .5rem .7rem; font-size: .84rem; line-height: 1.45; box-shadow: 0 6px 22px rgba(23,23,23,.12); white-space: nowrap; }
 .rr-tip b { font-weight: 600; } .rr-tip .u { color: var(--up); font-weight: 600; } .rr-tip .d { color: var(--down); font-weight: 600; }
 
 /* The deep panel: the selected mix */
@@ -707,14 +720,46 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
   .rr-figs .caption { min-height: 0; font-size: 1rem; }
   .rr-explore { break-before: page; }
 }
+
+/* ════ New look for Risk & return: flat paper, hairlines, onyx for what's picked, Newsreader for numbers ════ */
+#viewRR .card { background: transparent; border: 0; border-top: 1px solid var(--ink); border-radius: 0; box-shadow: none; margin-bottom: 2.2rem; overflow: visible; }
+#viewRR .card-head { background: transparent; border-bottom: 1px solid var(--hair); padding: .8rem 0 .7rem; }
+#viewRR .card-title { font-family: var(--display); font-weight: 300; font-size: calc(21px * var(--rr-scale)); letter-spacing: -.012em; }
+#viewRR .card-title::before { display: none; }
+#viewRR .card-sub { padding-left: 0; font-family: var(--ui); }
+#viewRR .card-body { padding: 1rem 0; }
+#viewRR .rr-side .card-body { padding: .9rem 0; }
+#viewRR .card.insight { border-top: 0; padding: 0 1.4rem; }
+#viewRR .card.insight .cmp { border-radius: 0; }
+#viewRR .card.insight .cmp-big { font-family: var(--display); font-weight: 300; font-variation-settings: normal; letter-spacing: -.02em; font-size: calc(42px * var(--rr-scale)); }
+#viewRR .toolbar { background: transparent; border: 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); border-radius: 0; box-shadow: none; padding: .7rem 0; }
+#viewRR .toolbar-label, #viewRR .seg button, #viewRR .btn-xs, #viewRR .status-pill { font-family: var(--ui); }
+#viewRR .seg, .rr-seg { background: transparent; border: 1px solid var(--rule); border-radius: 0; padding: 0; gap: 0; }
+#viewRR .seg button, .rr-seg button { border-radius: 0; }
+#viewRR .seg button.active, .rr-seg button[aria-pressed="true"] { background: #171717; color: var(--side-ink); box-shadow: none; }
+#viewRR .btn { border-radius: 0; background: var(--panel); }
+#viewRR .status-pill { border-radius: 0; background: transparent; border-color: var(--rule); color: var(--muted); }
+.views button[aria-pressed="true"] { border-bottom-color: #b98f42; }
+.lad-band { border-radius: 0; }
+.lad-band.is-sel { background: #efe7d6; }
+.lad-bar.up { background: #b98f42; border-radius: 0; }
+.lad-bar.up i { background: #ecdcb5; }
+.lad-bar.dn { background: #b0571c; border-radius: 0; }
+.lad-val b { font-family: var(--display); font-weight: 300; font-variation-settings: normal; letter-spacing: -.02em; font-size: clamp(1.25rem, 1.3vw + .25rem, 2.05rem); }
+.lad-lab b { font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
+.lad-mid.is-sel .dnt { box-shadow: 0 0 0 3px #efe7d6, 0 0 0 5px #171717; }
+.mk-table h2 { font-weight: 300; }
+#viewRR .btn-primary, #viewRR .btn-primary:hover { background: #171717; border-color: #171717; color: #fffdf8; }
+.big .lbl { margin-bottom: .55rem; }
+.big .num { line-height: 1; }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <span class="mark"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 L9 11 L13 14 L20 6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <span class="name">A.A.I. Research Intelligence</span>
+    <span class="mark" aria-hidden="true"><svg viewBox="-52 -52 104 104"><path d="M51.0 0.0L50.9 0.9L50.5 1.8L50.0 2.6L49.2 3.4L48.3 4.2L47.3 5.0L46.2 5.7L45.0 6.3L43.9 7.0L42.8 7.6L41.9 8.1L41.0 8.7L40.4 9.3L39.9 9.9L39.6 10.6L39.5 11.3L39.6 12.1L39.9 13.0L40.3 13.9L40.9 14.9L41.5 15.9L42.2 17.0L42.8 18.2L43.4 19.3L44.0 20.5L44.4 21.6L44.6 22.7L44.6 23.7L44.5 24.7L44.2 25.5L43.6 26.2L42.9 26.8L42.0 27.3L40.9 27.6L39.7 27.8L38.5 27.9L37.2 28.0L35.8 28.0L34.5 28.0L33.3 28.0L32.2 28.0L31.2 28.1L30.3 28.3L29.6 28.6L29.0 29.0L28.6 29.6L28.3 30.3L28.1 31.2L28.0 32.2L28.0 33.3L28.0 34.5L28.0 35.8L28.0 37.2L27.9 38.5L27.8 39.7L27.6 40.9L27.3 42.0L26.8 42.9L26.2 43.6L25.5 44.2L24.7 44.5L23.7 44.6L22.7 44.6L21.6 44.4L20.5 44.0L19.3 43.4L18.2 42.8L17.0 42.2L15.9 41.5L14.9 40.9L13.9 40.3L13.0 39.9L12.1 39.6L11.3 39.5L10.6 39.6L9.9 39.9L9.3 40.4L8.7 41.0L8.1 41.9L7.6 42.8L7.0 43.9L6.3 45.0L5.7 46.2L5.0 47.3L4.2 48.3L3.4 49.2L2.6 50.0L1.8 50.5L0.9 50.9L0.0 51.0L-0.9 50.9L-1.8 50.5L-2.6 50.0L-3.4 49.2L-4.2 48.3L-5.0 47.3L-5.7 46.2L-6.3 45.0L-7.0 43.9L-7.6 42.8L-8.1 41.9L-8.7 41.0L-9.3 40.4L-9.9 39.9L-10.6 39.6L-11.3 39.5L-12.1 39.6L-13.0 39.9L-13.9 40.3L-14.9 40.9L-15.9 41.5L-17.0 42.2L-18.2 42.8L-19.3 43.4L-20.5 44.0L-21.6 44.4L-22.7 44.6L-23.7 44.6L-24.7 44.5L-25.5 44.2L-26.2 43.6L-26.8 42.9L-27.3 42.0L-27.6 40.9L-27.8 39.7L-27.9 38.5L-28.0 37.2L-28.0 35.8L-28.0 34.5L-28.0 33.3L-28.0 32.2L-28.1 31.2L-28.3 30.3L-28.6 29.6L-29.0 29.0L-29.6 28.6L-30.3 28.3L-31.2 28.1L-32.2 28.0L-33.3 28.0L-34.5 28.0L-35.8 28.0L-37.2 28.0L-38.5 27.9L-39.7 27.8L-40.9 27.6L-42.0 27.3L-42.9 26.8L-43.6 26.2L-44.2 25.5L-44.5 24.7L-44.6 23.7L-44.6 22.7L-44.4 21.6L-44.0 20.5L-43.4 19.3L-42.8 18.2L-42.2 17.0L-41.5 15.9L-40.9 14.9L-40.3 13.9L-39.9 13.0L-39.6 12.1L-39.5 11.3L-39.6 10.6L-39.9 9.9L-40.4 9.3L-41.0 8.7L-41.9 8.1L-42.8 7.6L-43.9 7.0L-45.0 6.3L-46.2 5.7L-47.3 5.0L-48.3 4.2L-49.2 3.4L-50.0 2.6L-50.5 1.8L-50.9 0.9L-51.0 0.0L-50.9 -0.9L-50.5 -1.8L-50.0 -2.6L-49.2 -3.4L-48.3 -4.2L-47.3 -5.0L-46.2 -5.7L-45.0 -6.3L-43.9 -7.0L-42.8 -7.6L-41.9 -8.1L-41.0 -8.7L-40.4 -9.3L-39.9 -9.9L-39.6 -10.6L-39.5 -11.3L-39.6 -12.1L-39.9 -13.0L-40.3 -13.9L-40.9 -14.9L-41.5 -15.9L-42.2 -17.0L-42.8 -18.2L-43.4 -19.3L-44.0 -20.5L-44.4 -21.6L-44.6 -22.7L-44.6 -23.7L-44.5 -24.7L-44.2 -25.5L-43.6 -26.2L-42.9 -26.8L-42.0 -27.3L-40.9 -27.6L-39.7 -27.8L-38.5 -27.9L-37.2 -28.0L-35.8 -28.0L-34.5 -28.0L-33.3 -28.0L-32.2 -28.0L-31.2 -28.1L-30.3 -28.3L-29.6 -28.6L-29.0 -29.0L-28.6 -29.6L-28.3 -30.3L-28.1 -31.2L-28.0 -32.2L-28.0 -33.3L-28.0 -34.5L-28.0 -35.8L-28.0 -37.2L-27.9 -38.5L-27.8 -39.7L-27.6 -40.9L-27.3 -42.0L-26.8 -42.9L-26.2 -43.6L-25.5 -44.2L-24.7 -44.5L-23.7 -44.6L-22.7 -44.6L-21.6 -44.4L-20.5 -44.0L-19.3 -43.4L-18.2 -42.8L-17.0 -42.2L-15.9 -41.5L-14.9 -40.9L-13.9 -40.3L-13.0 -39.9L-12.1 -39.6L-11.3 -39.5L-10.6 -39.6L-9.9 -39.9L-9.3 -40.4L-8.7 -41.0L-8.1 -41.9L-7.6 -42.8L-7.0 -43.9L-6.3 -45.0L-5.7 -46.2L-5.0 -47.3L-4.2 -48.3L-3.4 -49.2L-2.6 -50.0L-1.8 -50.5L-0.9 -50.9L-0.0 -51.0L0.9 -50.9L1.8 -50.5L2.6 -50.0L3.4 -49.2L4.2 -48.3L5.0 -47.3L5.7 -46.2L6.3 -45.0L7.0 -43.9L7.6 -42.8L8.1 -41.9L8.7 -41.0L9.3 -40.4L9.9 -39.9L10.6 -39.6L11.3 -39.5L12.1 -39.6L13.0 -39.9L13.9 -40.3L14.9 -40.9L15.9 -41.5L17.0 -42.2L18.2 -42.8L19.3 -43.4L20.5 -44.0L21.6 -44.4L22.7 -44.6L23.7 -44.6L24.7 -44.5L25.5 -44.2L26.2 -43.6L26.8 -42.9L27.3 -42.0L27.6 -40.9L27.8 -39.7L27.9 -38.5L28.0 -37.2L28.0 -35.8L28.0 -34.5L28.0 -33.3L28.0 -32.2L28.1 -31.2L28.3 -30.3L28.6 -29.6L29.0 -29.0L29.6 -28.6L30.3 -28.3L31.2 -28.1L32.2 -28.0L33.3 -28.0L34.5 -28.0L35.8 -28.0L37.2 -28.0L38.5 -27.9L39.7 -27.8L40.9 -27.6L42.0 -27.3L42.9 -26.8L43.6 -26.2L44.2 -25.5L44.5 -24.7L44.6 -23.7L44.6 -22.7L44.4 -21.6L44.0 -20.5L43.4 -19.3L42.8 -18.2L42.2 -17.0L41.5 -15.9L40.9 -14.9L40.3 -13.9L39.9 -13.0L39.6 -12.1L39.5 -11.3L39.6 -10.6L39.9 -9.9L40.4 -9.3L41.0 -8.7L41.9 -8.1L42.8 -7.6L43.9 -7.0L45.0 -6.3L46.2 -5.7L47.3 -5.0L48.3 -4.2L49.2 -3.4L50.0 -2.6L50.5 -1.8L50.9 -0.9L51.0 -0.0Z"/><path d="M31.0 0.0L31.1 0.5L31.4 1.1L31.9 1.7L32.6 2.3L33.4 2.9L34.3 3.6L35.2 4.3L36.2 5.1L37.1 5.9L37.9 6.7L38.6 7.5L39.2 8.3L39.5 9.1L39.7 9.9L39.6 10.6L39.3 11.3L38.8 11.9L38.1 12.4L37.2 12.8L36.2 13.2L35.1 13.5L33.9 13.7L32.7 13.9L31.5 14.0L30.4 14.2L29.3 14.3L28.5 14.5L27.8 14.8L27.2 15.1L26.8 15.5L26.7 16.0L26.7 16.7L26.8 17.4L27.1 18.3L27.4 19.2L27.9 20.3L28.3 21.4L28.8 22.5L29.2 23.6L29.5 24.7L29.7 25.8L29.8 26.8L29.7 27.7L29.4 28.4L29.0 29.0L28.4 29.4L27.7 29.7L26.8 29.8L25.8 29.7L24.7 29.5L23.6 29.2L22.5 28.8L21.4 28.3L20.3 27.9L19.2 27.4L18.3 27.1L17.4 26.8L16.7 26.7L16.0 26.7L15.5 26.8L15.1 27.2L14.8 27.8L14.5 28.5L14.3 29.3L14.2 30.4L14.0 31.5L13.9 32.7L13.7 33.9L13.5 35.1L13.2 36.2L12.8 37.2L12.4 38.1L11.9 38.8L11.3 39.3L10.6 39.6L9.9 39.7L9.1 39.5L8.3 39.2L7.5 38.6L6.7 37.9L5.9 37.1L5.1 36.2L4.3 35.2L3.6 34.3L2.9 33.4L2.3 32.6L1.7 31.9L1.1 31.4L0.5 31.1L0.0 31.0L-0.5 31.1L-1.1 31.4L-1.7 31.9L-2.3 32.6L-2.9 33.4L-3.6 34.3L-4.3 35.2L-5.1 36.2L-5.9 37.1L-6.7 37.9L-7.5 38.6L-8.3 39.2L-9.1 39.5L-9.9 39.7L-10.6 39.6L-11.3 39.3L-11.9 38.8L-12.4 38.1L-12.8 37.2L-13.2 36.2L-13.5 35.1L-13.7 33.9L-13.9 32.7L-14.0 31.5L-14.2 30.4L-14.3 29.3L-14.5 28.5L-14.8 27.8L-15.1 27.2L-15.5 26.8L-16.0 26.7L-16.7 26.7L-17.4 26.8L-18.3 27.1L-19.2 27.4L-20.3 27.9L-21.4 28.3L-22.5 28.8L-23.6 29.2L-24.7 29.5L-25.8 29.7L-26.8 29.8L-27.7 29.7L-28.4 29.4L-29.0 29.0L-29.4 28.4L-29.7 27.7L-29.8 26.8L-29.7 25.8L-29.5 24.7L-29.2 23.6L-28.8 22.5L-28.3 21.4L-27.9 20.3L-27.4 19.2L-27.1 18.3L-26.8 17.4L-26.7 16.7L-26.7 16.0L-26.8 15.5L-27.2 15.1L-27.8 14.8L-28.5 14.5L-29.3 14.3L-30.4 14.2L-31.5 14.0L-32.7 13.9L-33.9 13.7L-35.1 13.5L-36.2 13.2L-37.2 12.8L-38.1 12.4L-38.8 11.9L-39.3 11.3L-39.6 10.6L-39.7 9.9L-39.5 9.1L-39.2 8.3L-38.6 7.5L-37.9 6.7L-37.1 5.9L-36.2 5.1L-35.2 4.3L-34.3 3.6L-33.4 2.9L-32.6 2.3L-31.9 1.7L-31.4 1.1L-31.1 0.5L-31.0 0.0L-31.1 -0.5L-31.4 -1.1L-31.9 -1.7L-32.6 -2.3L-33.4 -2.9L-34.3 -3.6L-35.2 -4.3L-36.2 -5.1L-37.1 -5.9L-37.9 -6.7L-38.6 -7.5L-39.2 -8.3L-39.5 -9.1L-39.7 -9.9L-39.6 -10.6L-39.3 -11.3L-38.8 -11.9L-38.1 -12.4L-37.2 -12.8L-36.2 -13.2L-35.1 -13.5L-33.9 -13.7L-32.7 -13.9L-31.5 -14.0L-30.4 -14.2L-29.3 -14.3L-28.5 -14.5L-27.8 -14.8L-27.2 -15.1L-26.8 -15.5L-26.7 -16.0L-26.7 -16.7L-26.8 -17.4L-27.1 -18.3L-27.4 -19.2L-27.9 -20.3L-28.3 -21.4L-28.8 -22.5L-29.2 -23.6L-29.5 -24.7L-29.7 -25.8L-29.8 -26.8L-29.7 -27.7L-29.4 -28.4L-29.0 -29.0L-28.4 -29.4L-27.7 -29.7L-26.8 -29.8L-25.8 -29.7L-24.7 -29.5L-23.6 -29.2L-22.5 -28.8L-21.4 -28.3L-20.3 -27.9L-19.2 -27.4L-18.3 -27.1L-17.4 -26.8L-16.7 -26.7L-16.0 -26.7L-15.5 -26.8L-15.1 -27.2L-14.8 -27.8L-14.5 -28.5L-14.3 -29.3L-14.2 -30.4L-14.0 -31.5L-13.9 -32.7L-13.7 -33.9L-13.5 -35.1L-13.2 -36.2L-12.8 -37.2L-12.4 -38.1L-11.9 -38.8L-11.3 -39.3L-10.6 -39.6L-9.9 -39.7L-9.1 -39.5L-8.3 -39.2L-7.5 -38.6L-6.7 -37.9L-5.9 -37.1L-5.1 -36.2L-4.3 -35.2L-3.6 -34.3L-2.9 -33.4L-2.3 -32.6L-1.7 -31.9L-1.1 -31.4L-0.5 -31.1L-0.0 -31.0L0.5 -31.1L1.1 -31.4L1.7 -31.9L2.3 -32.6L2.9 -33.4L3.6 -34.3L4.3 -35.2L5.1 -36.2L5.9 -37.1L6.7 -37.9L7.5 -38.6L8.3 -39.2L9.1 -39.5L9.9 -39.7L10.6 -39.6L11.3 -39.3L11.9 -38.8L12.4 -38.1L12.8 -37.2L13.2 -36.2L13.5 -35.1L13.7 -33.9L13.9 -32.7L14.0 -31.5L14.2 -30.4L14.3 -29.3L14.5 -28.5L14.8 -27.8L15.1 -27.2L15.5 -26.8L16.0 -26.7L16.7 -26.7L17.4 -26.8L18.3 -27.1L19.2 -27.4L20.3 -27.9L21.4 -28.3L22.5 -28.8L23.6 -29.2L24.7 -29.5L25.8 -29.7L26.8 -29.8L27.7 -29.7L28.4 -29.4L29.0 -29.0L29.4 -28.4L29.7 -27.7L29.8 -26.8L29.7 -25.8L29.5 -24.7L29.2 -23.6L28.8 -22.5L28.3 -21.4L27.9 -20.3L27.4 -19.2L27.1 -18.3L26.8 -17.4L26.7 -16.7L26.7 -16.0L26.8 -15.5L27.2 -15.1L27.8 -14.8L28.5 -14.5L29.3 -14.3L30.4 -14.2L31.5 -14.0L32.7 -13.9L33.9 -13.7L35.1 -13.5L36.2 -13.2L37.2 -12.8L38.1 -12.4L38.8 -11.9L39.3 -11.3L39.6 -10.6L39.7 -9.9L39.5 -9.1L39.2 -8.3L38.6 -7.5L37.9 -6.7L37.1 -5.9L36.2 -5.1L35.2 -4.3L34.3 -3.6L33.4 -2.9L32.6 -2.3L31.9 -1.7L31.4 -1.1L31.1 -0.5L31.0 -0.0Z"/><path d="M31.0 0.0L30.9 0.5L30.5 1.1L30.0 1.6L29.3 2.0L28.4 2.5L27.4 2.9L26.3 3.2L25.2 3.5L24.2 3.8L23.1 4.1L22.2 4.3L21.5 4.6L20.9 4.8L20.5 5.1L20.3 5.4L20.3 5.8L20.5 6.3L20.9 6.8L21.4 7.4L22.1 8.0L22.8 8.8L23.6 9.5L24.4 10.4L25.2 11.2L25.8 12.0L26.4 12.9L26.8 13.6L27.0 14.4L27.0 15.0L26.8 15.5L26.5 15.9L25.9 16.2L25.2 16.4L24.3 16.4L23.3 16.3L22.3 16.2L21.2 16.0L20.1 15.7L19.0 15.4L18.0 15.1L17.1 14.9L16.3 14.7L15.7 14.6L15.2 14.7L14.8 14.8L14.7 15.2L14.6 15.7L14.7 16.3L14.9 17.1L15.1 18.0L15.4 19.0L15.7 20.1L16.0 21.2L16.2 22.3L16.3 23.3L16.4 24.3L16.4 25.2L16.2 25.9L15.9 26.5L15.5 26.8L15.0 27.0L14.4 27.0L13.6 26.8L12.9 26.4L12.0 25.8L11.2 25.2L10.4 24.4L9.5 23.6L8.8 22.8L8.0 22.1L7.4 21.4L6.8 20.9L6.3 20.5L5.8 20.3L5.4 20.3L5.1 20.5L4.8 20.9L4.6 21.5L4.3 22.2L4.1 23.1L3.8 24.2L3.5 25.2L3.2 26.3L2.9 27.4L2.5 28.4L2.0 29.3L1.6 30.0L1.1 30.5L0.5 30.9L0.0 31.0L-0.5 30.9L-1.1 30.5L-1.6 30.0L-2.0 29.3L-2.5 28.4L-2.9 27.4L-3.2 26.3L-3.5 25.2L-3.8 24.2L-4.1 23.1L-4.3 22.2L-4.6 21.5L-4.8 20.9L-5.1 20.5L-5.4 20.3L-5.8 20.3L-6.3 20.5L-6.8 20.9L-7.4 21.4L-8.0 22.1L-8.8 22.8L-9.5 23.6L-10.4 24.4L-11.2 25.2L-12.0 25.8L-12.9 26.4L-13.6 26.8L-14.4 27.0L-15.0 27.0L-15.5 26.8L-15.9 26.5L-16.2 25.9L-16.4 25.2L-16.4 24.3L-16.3 23.3L-16.2 22.3L-16.0 21.2L-15.7 20.1L-15.4 19.0L-15.1 18.0L-14.9 17.1L-14.7 16.3L-14.6 15.7L-14.7 15.2L-14.8 14.8L-15.2 14.7L-15.7 14.6L-16.3 14.7L-17.1 14.9L-18.0 15.1L-19.0 15.4L-20.1 15.7L-21.2 16.0L-22.3 16.2L-23.3 16.3L-24.3 16.4L-25.2 16.4L-25.9 16.2L-26.5 15.9L-26.8 15.5L-27.0 15.0L-27.0 14.4L-26.8 13.6L-26.4 12.9L-25.8 12.0L-25.2 11.2L-24.4 10.4L-23.6 9.5L-22.8 8.8L-22.1 8.0L-21.4 7.4L-20.9 6.8L-20.5 6.3L-20.3 5.8L-20.3 5.4L-20.5 5.1L-20.9 4.8L-21.5 4.6L-22.2 4.3L-23.1 4.1L-24.2 3.8L-25.2 3.5L-26.3 3.2L-27.4 2.9L-28.4 2.5L-29.3 2.0L-30.0 1.6L-30.5 1.1L-30.9 0.5L-31.0 0.0L-30.9 -0.5L-30.5 -1.1L-30.0 -1.6L-29.3 -2.0L-28.4 -2.5L-27.4 -2.9L-26.3 -3.2L-25.2 -3.5L-24.2 -3.8L-23.1 -4.1L-22.2 -4.3L-21.5 -4.6L-20.9 -4.8L-20.5 -5.1L-20.3 -5.4L-20.3 -5.8L-20.5 -6.3L-20.9 -6.8L-21.4 -7.4L-22.1 -8.0L-22.8 -8.8L-23.6 -9.5L-24.4 -10.4L-25.2 -11.2L-25.8 -12.0L-26.4 -12.9L-26.8 -13.6L-27.0 -14.4L-27.0 -15.0L-26.8 -15.5L-26.5 -15.9L-25.9 -16.2L-25.2 -16.4L-24.3 -16.4L-23.3 -16.3L-22.3 -16.2L-21.2 -16.0L-20.1 -15.7L-19.0 -15.4L-18.0 -15.1L-17.1 -14.9L-16.3 -14.7L-15.7 -14.6L-15.2 -14.7L-14.8 -14.8L-14.7 -15.2L-14.6 -15.7L-14.7 -16.3L-14.9 -17.1L-15.1 -18.0L-15.4 -19.0L-15.7 -20.1L-16.0 -21.2L-16.2 -22.3L-16.3 -23.3L-16.4 -24.3L-16.4 -25.2L-16.2 -25.9L-15.9 -26.5L-15.5 -26.8L-15.0 -27.0L-14.4 -27.0L-13.6 -26.8L-12.9 -26.4L-12.0 -25.8L-11.2 -25.2L-10.4 -24.4L-9.5 -23.6L-8.8 -22.8L-8.0 -22.1L-7.4 -21.4L-6.8 -20.9L-6.3 -20.5L-5.8 -20.3L-5.4 -20.3L-5.1 -20.5L-4.8 -20.9L-4.6 -21.5L-4.3 -22.2L-4.1 -23.1L-3.8 -24.2L-3.5 -25.2L-3.2 -26.3L-2.9 -27.4L-2.5 -28.4L-2.0 -29.3L-1.6 -30.0L-1.1 -30.5L-0.5 -30.9L-0.0 -31.0L0.5 -30.9L1.1 -30.5L1.6 -30.0L2.0 -29.3L2.5 -28.4L2.9 -27.4L3.2 -26.3L3.5 -25.2L3.8 -24.2L4.1 -23.1L4.3 -22.2L4.6 -21.5L4.8 -20.9L5.1 -20.5L5.4 -20.3L5.8 -20.3L6.3 -20.5L6.8 -20.9L7.4 -21.4L8.0 -22.1L8.8 -22.8L9.5 -23.6L10.4 -24.4L11.2 -25.2L12.0 -25.8L12.9 -26.4L13.6 -26.8L14.4 -27.0L15.0 -27.0L15.5 -26.8L15.9 -26.5L16.2 -25.9L16.4 -25.2L16.4 -24.3L16.3 -23.3L16.2 -22.3L16.0 -21.2L15.7 -20.1L15.4 -19.0L15.1 -18.0L14.9 -17.1L14.7 -16.3L14.6 -15.7L14.7 -15.2L14.8 -14.8L15.2 -14.7L15.7 -14.6L16.3 -14.7L17.1 -14.9L18.0 -15.1L19.0 -15.4L20.1 -15.7L21.2 -16.0L22.3 -16.2L23.3 -16.3L24.3 -16.4L25.2 -16.4L25.9 -16.2L26.5 -15.9L26.8 -15.5L27.0 -15.0L27.0 -14.4L26.8 -13.6L26.4 -12.9L25.8 -12.0L25.2 -11.2L24.4 -10.4L23.6 -9.5L22.8 -8.8L22.1 -8.0L21.4 -7.4L20.9 -6.8L20.5 -6.3L20.3 -5.8L20.3 -5.4L20.5 -5.1L20.9 -4.8L21.5 -4.6L22.2 -4.3L23.1 -4.1L24.2 -3.8L25.2 -3.5L26.3 -3.2L27.4 -2.9L28.4 -2.5L29.3 -2.0L30.0 -1.6L30.5 -1.1L30.9 -0.5L31.0 -0.0Z"/></svg></span>
+    <span class="name"><b>A.A.I.</b> Research Intelligence</span>
   </div>
   <nav class="doors" aria-label="Pages">
     <a class="door" href="#markets" data-view="mk" aria-current="page">Markets</a>
@@ -730,16 +775,19 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
       <p class="where" id="mkWhere">&nbsp;</p>
       <h1 class="headline" id="mkHeadline">Markets at the close</h1>
       <div class="mk-bar">
-        <div class="views" role="group" aria-label="Chart">
-          <button type="button" data-v="paths" aria-pressed="true">The year so far</button>
-          <button type="button" data-v="all" aria-pressed="false">Every benchmark</button>
-        </div>
         <button type="button" class="present-btn" id="mkPresent" aria-pressed="false" title="Walk a client through the markets: → next, ← back, F or Esc for the full view">Present</button>
         <div class="legend" id="mkLegend"></div>
       </div>
       <div class="figure" id="mkFigure">
         <svg id="mkChart" role="img" aria-labelledby="mkHeadline"></svg>
         <div class="tip" id="mkTip" hidden></div>
+      </div>
+      <div class="alt" id="mkAlt" role="group" aria-label="Another way to see this">
+        <p>Another way<br>to see this</p>
+        <button type="button" data-v="paths" aria-pressed="true"><svg viewBox="0 0 78 48" fill="none" aria-hidden="true"><path d="M4 34 18 24 30 28 46 12 60 20 74 9" stroke="#b98f42" stroke-width="3"/><path d="M4 34 18 36 30 30 46 33 60 40 74 38" stroke="#8a857b" stroke-width="2"/><path d="M4 34 18 18 30 26 46 34 60 38 74 44" stroke="#b0571c" stroke-width="2"/></svg><span><b>The year so far</b><small>Five markets, one chart</small></span></button>
+        <button type="button" data-v="all" aria-pressed="false"><svg viewBox="0 0 78 48" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="2.6" fill="#b0571c"/><circle cx="30" cy="10" r="2.6" fill="#b98f42"/><circle cx="44" cy="10" r="2.6" fill="#b98f42"/><circle cx="62" cy="10" r="2.6" fill="#b98f42"/><circle cx="18" cy="24" r="2.6" fill="#b0571c"/><circle cx="40" cy="24" r="2.6" fill="#b98f42"/><circle cx="52" cy="24" r="2.6" fill="#b98f42"/><circle cx="70" cy="24" r="2.6" fill="#b98f42"/><circle cx="8" cy="38" r="2.6" fill="#b0571c"/><circle cx="26" cy="38" r="2.6" fill="#b0571c"/><circle cx="48" cy="38" r="2.6" fill="#b98f42"/><path d="M36 4V44" stroke="currentColor" stroke-dasharray="2 2"/></svg><span><b>Every benchmark</b><small>One dot each, by asset class</small></span></button>
+        <button type="button" data-v="lines" aria-pressed="false"><svg viewBox="0 0 78 48" fill="none" aria-hidden="true"><path d="M4 28 26 22.0 48 10.6 74 10" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 24.5 48 14.600000000000001 74 15" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 26.5 48 17.8 74 19" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 28.0 48 20.2 74 22" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 31.0 48 25.0 74 28" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 32.5 48 27.4 74 31" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 34.0 48 29.799999999999997 74 34" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 36.0 48 33.0 74 38" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 38.5 48 37.0 74 43" stroke="#a39b8c" stroke-width="1"/><path d="M4 28 26 29.5 48 22.6 74 25" stroke="#b98f42" stroke-width="3"/></svg><span><b>Every path</b><small>Each benchmark’s year, line by line</small></span></button>
+        <button type="button" data-v="front" aria-pressed="false"><svg viewBox="0 0 78 48" fill="none" aria-hidden="true"><path d="M8 8H70M8 12H70" stroke="currentColor"/><path d="M8 34 22 24 34 27 48 18 70 30" stroke="currentColor" stroke-width="2"/><path d="M8 42H22M28 42H42M48 42H70" stroke="#b98f42" stroke-width="3"/></svg><span><b>The front page</b><small>The S&amp;P 500 and four stories</small></span></button>
       </div>
     </section>
 
@@ -920,10 +968,10 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
           </div>
         </div>
         <div class="range-key" aria-hidden="true">
-          <span><svg width="10" height="24"><rect x="2" y="1" width="6" height="22" rx="3" fill="#5b6b82" opacity=".26"/></svg>Full range — worst to best</span>
-          <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="#5b6b82" opacity=".9"/></svg>Typical range — 1 in 2 periods landed here</span>
-          <span><svg width="18" height="8"><line x1="1" x2="17" y1="4" y2="4" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/></svg>Median — half did better, half did worse</span>
-          <span><svg width="14" height="14"><rect width="14" height="14" rx="2" fill="#e9edf4"/></svg>Loss zone</span>
+          <span><svg width="10" height="24"><rect x="2" y="1" width="6" height="22" rx="3" fill="#6b675f" opacity=".26"/></svg>Full range — worst to best</span>
+          <span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="#6b675f" opacity=".9"/></svg>Typical range — 1 in 2 periods landed here</span>
+          <span><svg width="18" height="8"><line x1="1" x2="17" y1="4" y2="4" stroke="#151515" stroke-width="2.5" stroke-linecap="round"/></svg>Median — half did better, half did worse</span>
+          <span><svg width="14" height="14"><rect width="14" height="14" rx="2" fill="#ece6da"/></svg>Loss zone</span>
         </div>
         <div class="chart-wrap" id="rangeWrap">
           <svg id="rangeSvg" role="img" aria-label="Range of outcomes: best, worst, typical range and median returns over rolling periods"></svg>
@@ -1410,11 +1458,11 @@ function marketGroups(rows) {
    Markets tab
    ════════════════════════════════════════════════════════════════ */
 const KEY_LINES = [   // validated for color-vision differences; every line is also labeled at its end
-  { tk: 'SPY', l: 'S&P 500', c: '#2f5fe0' },
-  { tk: 'EFA', l: 'International stocks', c: '#0e9fd8' },
-  { tk: 'AGG', l: 'US bonds', c: '#a8457a' },
-  { tk: 'GLD', l: 'Gold', c: '#e5702a' },
-  { tk: 'UUP', l: 'US dollar', c: '#5d6784', dash: '7 5' },
+  { tk: 'SPY', l: 'S&P 500', c: '#b98f42', w: 3.4 },
+  { tk: 'EFA', l: 'International stocks', c: '#151515' },
+  { tk: 'AGG', l: 'US bonds', c: '#8a857b' },
+  { tk: 'GLD', l: 'Gold', c: '#b0571c' },
+  { tk: 'UUP', l: 'US dollar', c: '#57534c', dash: '7 5' },
 ];
 const PANEL_FIGS = [
   { tk: 'AGG', k: 'US bonds this year' },
@@ -1423,9 +1471,10 @@ const PANEL_FIGS = [
   { tk: 'UUP', k: 'US dollar this year' },
   { tk: 'SGOV', k: 'T-bills: what they paid over the last 12 months', kind: 'yield' },
 ];
+const MK_VIEWS = ['paths', 'all', 'lines', 'front'];
 const LANE_OF = g => (g === 'vol' || g === 'fx') ? 'volfx' : g;
 const MK = { view: 'paths', focus: null, group: 'all', q: '', sort: { key: null, dir: 'desc' }, beat: null, rows: [], built: '', hc: null };
-(() => { const u = store.getJSON(LS.ui) || {}; if (u.view === 'all') MK.view = 'all'; })();
+(() => { const u = store.getJSON(LS.ui) || {}; if (MK_VIEWS.includes(u.view)) MK.view = u.view; })();
 const saveUi = () => store.setJSON(LS.ui, { view: MK.view });
 const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 const nameOf = tk => { const r = MK.rows.find(x => x.ticker === tk); return r ? r.name : ((KEY_LINES.find(k => k.tk === tk) || {}).l || (DATA.meta(tk) || {}).name || tk); };
@@ -1436,10 +1485,27 @@ function renderHeader() {
   const S = DATA.session(), spy = DATA.metrics('SPY'), agg = DATA.metrics('AGG');
   $('barWhen').textContent = S ? 'Close of ' + fmtWk(S) : '';
   $('mkWhere').textContent = S ? `${MK.rows.length} benchmarks · total return through ${fmtLong(S)}` : 'Waiting for data';
-  $('mkHeadline').textContent = spy && ok(spy.ytd)
-    ? `${upDown(spy.ytd, 'The S&P 500 is')} this year.` + (agg && ok(agg.ytd) ? ` ${upDown(agg.ytd, 'US bonds are')}.` : '')
-    : 'Markets at the close';
+  renderHeadline();
   document.querySelectorAll('.yr').forEach(e => { e.textContent = yearOf(); });
+}
+// The headline follows the picture on screen: the same facts, told the way that picture tells them
+function renderHeadline() {
+  const view = MK.beat ? MK.beat.view : MK.view, spy = DATA.metrics('SPY'), agg = DATA.metrics('AGG'), el = $('mkHeadline');
+  if (!spy || !ok(spy.ytd)) { el.textContent = 'Markets at the close'; return; }
+  const lead = esc(upDown(spy.ytd, 'The S&P 500 is'));
+  let h = `${lead} this year.` + (agg && ok(agg.ytd) ? `<br><em>${esc(upDown(agg.ytd, 'US bonds are'))}.</em>` : '');
+  if (view === 'lines') {
+    const n = MK.rows.filter(r => ytdPath(r.ticker)).length;
+    h = `One year,<br><em>${n} ways through it.</em>`;
+  } else if (view === 'all') {
+    const pts = MK.rows.map(r => DATA.metrics(r.ticker)).filter(m => m && ok(m.ytd)), up = pts.filter(m => m.ytd >= zeroAt(1)).length;
+    h = `${lead} this year.<br><em>${up} of ${pts.length} benchmarks are higher.</em>`;
+  } else if (view === 'front') {
+    const p = ytdPath('SPY');
+    if (p) { let k = 0; p.r.forEach((v, i) => { if (v > p.r[k]) k = i; });
+      if (p.r[k] - spy.ytd > 0.02) h = `${lead}.<br><em>On ${esc(fmtShort(p.d[k]))} it was up ${(p.r[k] * 100).toFixed(1)}%.</em>`; }
+  }
+  if (el.innerHTML !== h) el.innerHTML = h;
 }
 // A figure's line key: a short sample of its chart line (color, dash, end dot); empty for anything not drawn as a line
 function lineKey(tk) {
@@ -1477,9 +1543,12 @@ function renderFigs() {
   }).join('');
 }
 function defaultCaption() {
-  return MK.view === 'paths'
-    ? 'Total return so far this year, with dividends and interest reinvested. Hover the chart for any date; click a figure to bring it forward.'
-    : 'Each dot is one benchmark’s total return this year, grouped by asset class. Hover a dot for its name; click one to bring it forward.';
+  return {
+    paths: 'Total return so far this year, with dividends and interest reinvested. Hover the chart for any date; click a figure to bring it forward.',
+    all: 'Each dot is one benchmark’s total return this year, grouped by asset class. Hover a dot for its name; click one to bring it forward.',
+    lines: 'Every benchmark’s path through the year, with the S&P 500 in gold. Point at any line to follow it; click to bring it forward.',
+    front: 'The S&P 500 day by day this year, shaded above and below where it started, with four other markets underneath.',
+  }[MK.view];
 }
 function renderPanel() {
   const b = MK.beat;
@@ -1523,7 +1592,7 @@ function buildPaths() {
   const base = lines[0].p.d;
   base.forEach((d, i) => { if (i === 0 || d.slice(5, 7) !== base[i - 1].slice(5, 7)) { const lab = isoToDate(d).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }); if (i > 0 || base.length < 30) g += `<text x="${X(d)}" y="${H - .5 * R}" font-size="${.78 * R}" text-anchor="middle">${lab}</text>`; } });
   g += `<g id="mkDD"></g>`;
-  for (const x of lines) g += `<path class="ln" data-tk="${x.tk}" d="${x.p.d.map((d, i) => (i ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(x.p.r[i]).toFixed(1)).join('')}" stroke="${x.c}"${x.dash ? ` stroke-dasharray="${x.dash}"` : ''}/>`;
+  for (const x of lines) g += `<path class="ln" data-tk="${x.tk}" d="${x.p.d.map((d, i) => (i ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(x.p.r[i]).toFixed(1)).join('')}" stroke="${x.c}"${x.w ? ` style="--w:${x.w}px"` : ''}${x.dash ? ` stroke-dasharray="${x.dash}"` : ''}/>`;
   const labs = lines.map(x => ({ x, y: Y(x.p.r[x.p.r.length - 1]) })).sort((a, b) => a.y - b.y), gap = 2.3 * R;
   for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < gap) labs[i].y = labs[i - 1].y + gap;
   const over = labs.length ? labs[labs.length - 1].y - (H - mb) : 0;
@@ -1607,7 +1676,7 @@ function buildStrip() {
     });
   });
   for (const d of dots) {
-    g += `<g data-tk="${d.p.r.ticker}" data-lane="${d.lane}" class="dg"><circle class="dot" cx="${d.x}" cy="${d.y}" r="${.42 * R}" fill="${d.p.m.ytd >= 0 ? 'var(--up)' : 'var(--down)'}" stroke="#fff" stroke-width="1.6" style="--fx:${X(0) - d.x}px"/>`;
+    g += `<g data-tk="${d.p.r.ticker}" data-lane="${d.lane}" class="dg"><circle class="dot" cx="${d.x}" cy="${d.y}" r="${.42 * R}" fill="${d.p.m.ytd >= 0 ? 'var(--upm)' : 'var(--dot)'}" stroke="#fff" stroke-width="1.6" style="--fx:${X(0) - d.x}px"/>`;
     g += `<text class="dlab${d.lab ? '' : ' gone'}" x="${d.x}" y="${d.y - .75 * R}" text-anchor="middle" font-size="${.72 * R}">${esc(d.p.r.ticker)}</text><circle cx="${d.x}" cy="${d.y}" r="${.9 * R}" fill="transparent"/></g>`;
   }
   svg.innerHTML = g;
@@ -1639,6 +1708,100 @@ function applyStrip(beat, fwd) {
     });
   }
 }
+// ── Chart: every path (each benchmark's year as a line; the S&P 500 in gold) ──
+function monthTicks(base, X, H, R) {
+  let g = '';
+  base.forEach((d, i) => { if (i === 0 || d.slice(5, 7) !== base[i - 1].slice(5, 7)) { const lab = isoToDate(d).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }); if (i > 0 || base.length < 30) g += `<text x="${X(d)}" y="${H - .5 * R}" font-size="${.78 * R}" text-anchor="middle">${lab}</text>`; } });
+  return g;
+}
+function buildLines() {
+  const svg = $('mkChart'), W = svg.clientWidth, H = svg.clientHeight, R = rem();
+  const lines = MK.rows.map(r => ({ r, tk: r.ticker, p: ytdPath(r.ticker) })).filter(x => x.p && x.p.d.length > 1);
+  if (!lines.length || W < 50) { svg.innerHTML = `<text x="0" y="24" font-size="15">${FEED.cur ? 'Not enough history yet this year.' : 'Waiting for data.'}</text>`; return; }
+  const spy = lines.find(x => x.tk === 'SPY'), base = (spy || lines[0]).p.d;
+  const ml = 3.6 * R, mr = 8.5 * R, mt = .8 * R, mb = 2.2 * R, d0 = base[0], span = Math.max(1, daysBetween(d0, base[base.length - 1]));
+  const all = lines.flatMap(x => x.p.r), lo0 = Math.min(0, ...all), hi0 = Math.max(0, ...all), pad = (hi0 - lo0) * .04 || .01;
+  const ticks = niceTicks(lo0 - pad, hi0 + pad, 7), y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const X = d => ml + daysBetween(d0, d) / span * (W - ml - mr), Y = v => mt + (y1 - v) / (y1 - y0) * (H - mt - mb);
+  const P = x => x.p.d.map((d, i) => (i ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(x.p.r[i]).toFixed(1)).join('');
+  let g = '';
+  for (const v of ticks) g += `<line x1="${ml}" x2="${W - mr + R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v) < 1e-9 ? 'var(--zero)' : 'var(--grid)'}" stroke-width="${Math.abs(v) < 1e-9 ? 1.3 : 1}"/><text x="${ml - .5 * R}" y="${Y(v) + .3 * R}" text-anchor="end" font-size="${.78 * R}">${Math.abs(v) < 1e-9 ? '0%' : fmtPct(v, 0)}</text>`;
+  g += monthTicks(base, X, H, R);
+  for (const x of lines) if (x !== spy) g += `<path class="pl" data-tk="${esc(x.tk)}" d="${P(x)}" fill="none" stroke="#c9c1b1" stroke-width="1.1" stroke-linejoin="round"/>`;
+  if (spy) g += `<path d="${P(spy)}" fill="none" stroke="#b98f42" stroke-width="3.2" stroke-linejoin="round"/>`;
+  g += `<g id="mkHot"></g><g id="mkFoc"></g>`;
+  if (spy) { const v = spy.p.r[spy.p.r.length - 1]; g += `<circle cx="${X(base[base.length - 1])}" cy="${Y(v)}" r="${.32 * R}" fill="#b98f42" stroke="#fff" stroke-width="2"/><text x="${X(base[base.length - 1]) + .8 * R}" y="${Y(v) + .3 * R}" font-size="${.86 * R}" font-weight="600" style="fill:var(--ink)">S&amp;P 500 ${fmtPct(v)}</text>`; }
+  g += `<rect id="mkHit" x="${ml}" y="${mt}" width="${Math.max(0, W - ml - mr)}" height="${Math.max(0, H - mt - mb)}" fill="transparent" style="cursor:pointer"/>`;
+  svg.innerHTML = g;
+  const mark = (host, x, strong) => {
+    if (!x) { host.innerHTML = ''; return; }
+    const v = x.p.r[x.p.r.length - 1], ex = X(x.p.d[x.p.d.length - 1]), ey = Y(v);
+    host.innerHTML = `<path d="${P(x)}" fill="none" stroke="${x.tk === 'SPY' ? '#b98f42' : 'var(--ink)'}" stroke-width="${strong ? 2.6 : 2.2}" stroke-linejoin="round"/>` +
+      `<circle cx="${ex}" cy="${ey}" r="${.32 * R}" fill="${x.tk === 'SPY' ? '#b98f42' : 'var(--ink)'}" stroke="#fff" stroke-width="2"/>` +
+      (x.tk === 'SPY' ? '' : `<text x="${ex + .8 * R}" y="${ey + .3 * R}" font-size="${.86 * R}" font-weight="600" style="fill:var(--ink);paint-order:stroke;stroke:#fbf8f1;stroke-width:4px">${esc(x.tk)} ${fmtPct(v)}</text>`);
+  };
+  svg._lines = { lines, mark: x => mark($('mkFoc'), x, true) };
+  const tip = $('mkTip'), hit = $('mkHit'), hot = $('mkHot');
+  let cur = null;
+  hit.addEventListener('pointermove', e => {
+    const b = svg.getBoundingClientRect(), t = (e.clientX - b.left - ml) / (W - ml - mr), target = isoAddDays(d0, Math.round(t * span)), my = e.clientY - b.top;
+    let best = null, bd = 1e9;
+    for (const x of lines) { const j = idxOnOrBefore(x.p.d, target); if (j < 0) continue; const dy = Math.abs(Y(x.p.r[j]) - my); if (dy < bd) { bd = dy; best = { x, j }; } }
+    if (!best || bd > 1.6 * R) { cur = null; hot.innerHTML = ''; tip.hidden = true; return; }
+    if (cur !== best.x) { cur = best.x; mark(hot, cur, false); }
+    const v = best.x.p.r[best.j], m = DATA.metrics(best.x.tk);
+    showTip(tip, `<b>${esc(best.x.r.name)}</b> <span class="k">${esc(best.x.tk)}</span><br>${fmtDate(best.x.p.d[best.j])}: <b class="${cls(v)}">${fmtPct(v)}</b>` + (m && ok(m.ytd) ? `<br><span class="k">${yearOf()} so far</span> <b class="${cls(m.ytd)}">${fmtPct(m.ytd)}</b>` : ''), e);
+  });
+  hit.addEventListener('pointerleave', () => { cur = null; hot.innerHTML = ''; tip.hidden = true; });
+  hit.addEventListener('click', () => { if (cur) setFocus(cur.tk); });
+}
+function applyLines(beat) {
+  const L = $('mkChart')._lines; if (!L) return;
+  const tk = beat ? beat.cur : MK.focus;
+  L.mark(tk && tk !== 'SPY' ? L.lines.find(x => x.tk === tk) : null);
+}
+
+// ── Chart: the front page (the S&P 500 on its own, with four other markets underneath) ──
+function buildFront() {
+  const svg = $('mkChart'), W = svg.clientWidth, H = svg.clientHeight, R = rem(), p = ytdPath('SPY');
+  if (!p || p.d.length < 2 || W < 50) { svg.innerHTML = `<text x="0" y="24" font-size="15">${FEED.cur ? 'Not enough history yet this year.' : 'Waiting for data.'}</text>`; return; }
+  const storyH = Math.min(9.5 * R, H * .3), ml = 3.6 * R, mr = 1.5 * R, mt = 2.2 * R, mb = storyH + 2.6 * R;
+  const d0 = p.d[0], span = Math.max(1, daysBetween(d0, p.d[p.d.length - 1])), lo0 = Math.min(0, ...p.r), hi0 = Math.max(0, ...p.r), pad = (hi0 - lo0) * .06 || .01;
+  const ticks = niceTicks(lo0 - pad, hi0 + pad, 6), y0 = ticks[0], y1 = ticks[ticks.length - 1];
+  const X = d => ml + daysBetween(d0, d) / span * (W - ml - mr), Y = v => mt + (y1 - v) / (y1 - y0) * (H - mt - mb), Z = Y(0);
+  let g = '';
+  for (const v of ticks) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v) < 1e-9 ? 'var(--ink)' : 'var(--grid)'}" stroke-width="1"/><text x="${ml - .5 * R}" y="${Y(v) + .3 * R}" text-anchor="end" font-size="${.78 * R}">${Math.abs(v) < 1e-9 ? '0%' : fmtPct(v, 0)}</text>`;
+  g += monthTicks(p.d, X, H - storyH - 1.4 * R, R);
+  // engraved shading: one fine rule a day, gold above where the year began, copper below
+  p.d.forEach((d, i) => { g += `<line x1="${X(d).toFixed(1)}" x2="${X(d).toFixed(1)}" y1="${Z.toFixed(1)}" y2="${Y(p.r[i]).toFixed(1)}" stroke="${p.r[i] < 0 ? '#d29360' : '#d9c08c'}" stroke-width=".9"/>`; });
+  g += `<path d="${p.d.map((d, i) => (i ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(p.r[i]).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  let k = 0; p.r.forEach((v, i) => { if (v > p.r[k]) k = i; });
+  const kx = X(p.d[k]), ky = Y(p.r[k]), anchor = kx > W * .8 ? 'end' : kx < W * .2 ? 'start' : 'middle';
+  g += `<circle cx="${kx}" cy="${ky}" r="${.32 * R}" fill="var(--ink)" stroke="#fff" stroke-width="2"/><text x="${kx}" y="${ky - .8 * R}" text-anchor="${anchor}" font-size="${.9 * R}" style="fill:var(--ink)">High, ${fmtShort(p.d[k])}: ${fmtPct(p.r[k])}</text>`;
+  const ex = X(p.d[p.d.length - 1]), v1 = p.r[p.r.length - 1];
+  g += `<circle cx="${ex}" cy="${Y(v1)}" r="${.36 * R}" fill="#b98f42" stroke="#fff" stroke-width="2"/>`;
+  // the stories underneath
+  const top = H - storyH, cols = KEY_LINES.filter(k => k.tk !== 'SPY').map(k => ({ k, q: ytdPath(k.tk), m: DATA.metrics(k.tk) })).filter(x => x.q && x.m && ok(x.m.ytd));
+  g += `<line x1="0" x2="${W}" y1="${top}" y2="${top}" stroke="var(--ink)"/><line x1="0" x2="${W}" y1="${top + 3}" y2="${top + 3}" stroke="var(--ink)"/>`;
+  const cw = W / Math.max(1, cols.length), gap = 1.4 * R;
+  cols.forEach((c, i) => {
+    const x0 = i * cw + (i ? gap : 0), w = cw - (i ? gap : 0) - (i < cols.length - 1 ? gap : 0), v = c.m.ytd, col = v <= -zeroAt(1) ? 'var(--down)' : 'var(--gold)';
+    if (i) g += `<line x1="${i * cw}" x2="${i * cw}" y1="${top + .9 * R}" y2="${H - .2 * R}" stroke="var(--rule)"/>`;
+    g += `<text x="${x0}" y="${top + 1.9 * R}" font-size="${1.15 * R}" style="fill:var(--ink);font-family:var(--display)">${esc(c.k.l)}</text>`;
+    g += `<text x="${x0}" y="${top + 4.1 * R}" font-size="${2.1 * R}" style="fill:${col};font-family:var(--display);font-weight:300">${fmtPct(v)}</text>`;
+    const q = c.q, sy0 = top + 5 * R, sh = storyH - 5.4 * R, slo = Math.min(0, ...q.r), shi = Math.max(0, ...q.r), sx = d => x0 + daysBetween(q.d[0], d) / Math.max(1, daysBetween(q.d[0], q.d[q.d.length - 1])) * w, syy = z => sy0 + (shi - z) / ((shi - slo) || 1) * sh;
+    g += `<line x1="${x0}" x2="${x0 + w}" y1="${syy(0)}" y2="${syy(0)}" stroke="var(--rule)"/><path d="${q.d.map((d, j) => (j ? 'L' : 'M') + sx(d).toFixed(1) + ' ' + syy(q.r[j]).toFixed(1)).join('')}" fill="none" stroke="${v <= -zeroAt(1) ? '#b0571c' : '#b98f42'}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  });
+  g += `<line id="mkCross" y1="${mt}" y2="${H - mb}" stroke="var(--ink)" stroke-width="1" opacity="0"/><rect id="mkHit" x="${ml}" y="${mt}" width="${Math.max(0, W - ml - mr)}" height="${Math.max(0, H - mt - mb)}" fill="transparent"/>`;
+  svg.innerHTML = g;
+  const tip = $('mkTip'), hit = $('mkHit'), cross = $('mkCross');
+  hit.addEventListener('pointermove', e => {
+    const b = svg.getBoundingClientRect(), t = (e.clientX - b.left - ml) / (W - ml - mr), i = Math.max(0, idxOnOrBefore(p.d, isoAddDays(d0, Math.round(t * span)))), d = p.d[i];
+    cross.setAttribute('x1', X(d)); cross.setAttribute('x2', X(d)); cross.setAttribute('opacity', .3);
+    showTip(tip, `<b>${fmtDate(d)}</b><br>S&amp;P 500 this year <b class="${cls(p.r[i])}">${fmtPct(p.r[i])}</b>`, e);
+  });
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('opacity', 0); });
+}
 function showTip(tip, html, e) {
   tip.innerHTML = html; tip.hidden = false;
   const host = tip.parentElement.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
@@ -1649,15 +1812,22 @@ function showTip(tip, html, e) {
 }
 function renderLegend() {
   const el = $('mkLegend');
-  if (MK.view === 'all') { el.innerHTML = `<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--up)"/></svg>Up this year</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--down)"/></svg>Down this year</span><span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="var(--ink)" stroke-dasharray="3 3"/></svg>S&amp;P 500</span>`; return; }
+  if (MK.view === 'all') { el.innerHTML = `<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--upm)"/></svg>Up this year</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--dot)"/></svg>Down this year</span><span><svg width="18" height="10"><line x1="0" x2="18" y1="5" y2="5" stroke="var(--ink)" stroke-dasharray="3 3"/></svg>S&amp;P 500</span>`; return; }
   el.innerHTML = '<span>Total return with dividends reinvested</span>';
 }
 function renderChart(fwd = false) {
   const view = MK.beat ? MK.beat.view : MK.view;
   const key = view + '|' + (FEED.cur ? FEED.cur.generated : '') + '|' + $('mkChart').clientWidth + 'x' + $('mkChart').clientHeight + '|' + MK.rows.length;
-  if (MK.built !== key) { $('mkTip').hidden = true; (view === 'paths' ? buildPaths : buildStrip)(); MK.built = key; }
-  (view === 'paths' ? applyPaths : applyStrip)(MK.beat, fwd);
-  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+  const B = { paths: [buildPaths, applyPaths], all: [buildStrip, applyStrip], lines: [buildLines, applyLines], front: [buildFront, () => {}] }[view] || [buildPaths, applyPaths];
+  if (MK.built !== key) {
+    $('mkTip').hidden = true; B[0](); MK.built = key;
+    const svg = $('mkChart');
+    if (!reducedMotion() && MK.lastView && MK.lastView !== view) svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)' });
+    MK.lastView = view;
+  }
+  B[1](MK.beat, fwd);
+  document.querySelectorAll('#mkAlt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+  renderHeadline();
   $('mkFigs').closest('.figs').classList.toggle('lines', view === 'paths');
   renderLegend();
 }
@@ -1805,6 +1975,13 @@ function mkBeats() {
     if (inc.length >= 2) beats.push({ view: 'all', hi: ['fixed'], cur: inc[0].t, big: { tk: inc[0].t, kind: 'yield' },
       text: `What steadier holdings paid over the last 12 months: ` + inc.map(x => `${x.n} ${fmtPctU(x.m.yield12)}${x.t === 'MUB' ? ' (free of federal income tax)' : ''}`).join(', ') + '.' });
   }
+  if (pts.length > 4 && spy && ok(spy.ytd)) {
+    const up = pts.filter(p => p.m.ytd >= zeroAt(1)).length;
+    beats.push({ view: 'lines', cur: 'SPY', big: { tk: 'SPY', kind: 'ytd' }, text: `Another way to see it: every benchmark’s path through the year at once. ${up} of ${pts.length} are higher; the S&P 500 is the gold line.` });
+    const p = ytdPath('SPY');
+    if (p) { let k = 0; p.r.forEach((v, i) => { if (v > p.r[k]) k = i; });
+      beats.push({ view: 'front', cur: null, big: { tk: 'SPY', kind: 'ytd' }, text: `The S&P 500 on its own, day by day. Its high for the year so far came on ${fmtShort(p.d[k])}, up ${fmtPctU(p.r[k])}; it ends ${fmtWeekday(S)} ${upDown(spy.ytd, '').trim()}.` }); }
+  }
   const recap = KEY_LINES.map(k => ({ k, m: M(k.tk) })).filter(x => x.m && ok(x.m.ytd)).map(x => `${x.k.l} ${fmtPct(x.m.ytd)}`).join(' · ');
   beats.push({ view: 'paths', lines: KEY_LINES.map(k => k.tk), cur: null, big: { tk: 'SPY', kind: 'ytd' }, text: `Through ${fmtShort(S)}: ${recap}. Every number on this page is a total return.` });
   return beats;
@@ -1814,7 +1991,7 @@ function applyMkBeat(beat, fwd) {
   renderChart(fwd); renderPanel();
   if (beat) window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
-const mkSettle = (beat, fwd) => !fwd ? 650 : beat.draw ? 1450 : beat.cascade ? 1500 : beat.dd ? 1200 : 850;
+const mkSettle = (beat, fwd) => !fwd ? 650 : beat.draw ? 1450 : beat.cascade ? 1500 : beat.dd ? 1200 : (beat.view === 'lines' || beat.view === 'front') ? 1000 : 850;
 
 // ── Wiring and render ────────────────────────────────────────────
 function renderMarkets() {
@@ -1823,10 +2000,13 @@ function renderMarkets() {
   if (!$('mkSrcDrawer').hidden) renderSources();
 }
 function wireMarkets() {
-  document.querySelector('.views').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (PRES.mk && PRES.mk.on) PRES.mk.exit();
-    MK.view = b.dataset.v; saveUi(); renderChart(); renderPanel();
+  const pickView = v => { if (PRES.mk && PRES.mk.on) PRES.mk.exit(); MK.view = v; saveUi(); renderChart(); renderPanel(); };
+  $('mkAlt').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) pickView(b.dataset.v); });
+  // V: another way to see this (not while typing, and not while presenting)
+  document.addEventListener('keydown', e => {
+    if ((e.key !== 'v' && e.key !== 'V') || e.metaKey || e.ctrlKey || e.altKey || $('viewMk').hidden || (PRES.mk && PRES.mk.on)) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    pickView(MK_VIEWS[(MK_VIEWS.indexOf(MK.view) + (e.shiftKey ? -1 : 1) + MK_VIEWS.length) % MK_VIEWS.length]);
   });
   $('mkFigs').addEventListener('click', e => { const b = e.target.closest('.fig'); if (b) setFocus(b.dataset.tk); });
   $('mkBig').addEventListener('click', () => { if (MK.focus) setFocus(MK.focus); });
@@ -1938,9 +2118,9 @@ const MODELS = [
   { pct:100, name:'All stock',         us:70,   intl:30,   bond:0,  cash:0,  fid:true  },
 ];
 // Sequential blue ramp (light → dark as stock % rises); lightest step still clears 2:1 on white
-const MODEL_RAMP = ['#9db3f2', '#86a1ee', '#6f8fe9', '#587ce4', '#4169de', '#2f5fe0', '#2346b8', '#1a3590'];
+const MODEL_RAMP = ['#e6d3a8', '#dcc38e', '#cfae6f', '#c29b55', '#b98f42', '#9f7630', '#80591a', '#5e4010'];
 // Allocation colors (donuts, pies, bars, keys): stocks in blues, steadier sleeves in greys (orange stays for losses)
-const ALLOC_COLORS = { us:'#1f3f9e', intl:'#6f97f2', bond:'#7a7e8c', cash:'#b0b3bd' };
+const ALLOC_COLORS = { us:'#80591a', intl:'#cfae6f', bond:'#6b675f', cash:'#c4bcad' };
 const DOT_R = 9;     // position dot radius (px)
 const PIE_R = 15;    // mix pie radius (px)
 const SLEEVES = ['us', 'intl', 'bond', 'cash'];
@@ -1958,8 +2138,8 @@ const BENCH_SYM = 'SPY';   // beta benchmark
 const RF_SYM    = 'BIL';   // risk-free proxy for Sharpe
 
 // Position colors: categorical, fixed order, never cycled (validated; each point also carries a ticker label)
-const POS_COLORS = ['#e5702a', '#a8457a', '#0e9fd8', '#7b4ae2', '#b07e10', '#3f7f8f', '#8a5a2b'];
-const POS_OVERFLOW = '#5d6784';
+const POS_COLORS = ['#b0571c', '#151515', '#6d2d0a', '#6b675f', '#d29360', '#3a3733', '#a39b8c'];
+const POS_OVERFLOW = '#5f5a50';
 
 const PERIODS = [
   { id:'1M',  label:'1M',  phrase:'Over the past month',             title:'1 month',               months:1  },
@@ -2555,28 +2735,28 @@ function drawFrame(items, frame) {
   let s = '';
   // Grid + ticks
   const xs = view.target.dom.xs, ys = view.target.dom.ys;
-  s += `<defs><filter id="rrShadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="1.3" flood-color="#0f1840" flood-opacity="0.22"/></filter></defs>`;
+  s += `<defs><filter id="rrShadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="1" stdDeviation="1.3" flood-color="#171717" flood-opacity="0.22"/></filter></defs>`;
   s += `<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="#fff"/>`;
   for (let v = Math.ceil(y0 / ys - 1e-9) * ys; v <= y1 + 1e-9; v += ys) {
     const y = sy(v);
     if (y < mt - 0.5 || y > mt + ph + 0.5) continue;
     const zero = Math.abs(v) < ys / 1000;
-    s += `<line x1="${ml}" x2="${ml + pw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${zero ? '#8a93ab' : '#eceff3'}" stroke-width="1"/>`;
+    s += `<line x1="${ml}" x2="${ml + pw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${zero ? '#8a857b' : '#efe9de'}" stroke-width="1"/>`;
     s += `<text class="tick" x="${ml - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end">${fmtAxis(v, meas, false)}</text>`;
   }
   for (let v = Math.ceil(x0 / xs - 1e-9) * xs; v <= x1 + 1e-9; v += xs) {
     const x = sx(v);
     if (x < ml - 0.5 || x > ml + pw + 0.5) continue;
     const zero = Math.abs(v) < xs / 1000;
-    s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mt}" y2="${mt + ph}" stroke="${zero ? '#c3c9d8' : '#f1f3f6'}" stroke-width="1"/>`;
+    s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mt}" y2="${mt + ph}" stroke="${zero ? '#cfc7b7' : '#f2ede3'}" stroke-width="1"/>`;
     s += `<text class="tick" x="${x.toFixed(1)}" y="${mt + ph + 16}" text-anchor="middle">${fmtAxis(v, meas, true)}</text>`;
   }
   if (meas === 'beta' && 1 >= x0 && 1 <= x1) {   // beta = 1 reference: moves with the S&P 500
     const x = sx(1);
-    s += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt + ph}" stroke="#c3c9d8" stroke-dasharray="3 4"/>`;
+    s += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${mt + ph}" stroke="#cfc7b7" stroke-dasharray="3 4"/>`;
     s += `<text class="tick" x="${x + 4}" y="${mt + 11}">β = 1 (moves with S&amp;P 500)</text>`;
   }
-  s += `<line x1="${ml}" x2="${ml + pw}" y1="${mt + ph}" y2="${mt + ph}" stroke="#c3c9d8"/>`;
+  s += `<line x1="${ml}" x2="${ml + pw}" y1="${mt + ph}" y2="${mt + ph}" stroke="#cfc7b7"/>`;
   // Axis titles
   const xTitle = meas === 'vol'
     ? `Risk → annualized volatility (std. dev. of ${P.monthly ? 'monthly' : 'daily'} returns)`
@@ -2613,21 +2793,21 @@ function drawFrame(items, frame) {
       const L = Math.hypot(Cx - X, Cy - Y) || 1, k = Math.max(0, (L - PIE_R - 5) / L);
       ex = X + (Cx - X) * k; ey = Y + (Cy - Y) * k;
     }
-    g += `<line x1="${X.toFixed(1)}" y1="${Y.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#c75a1c" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-    if (refDrawn) g += `<circle cx="${Cx.toFixed(1)}" cy="${Cy.toFixed(1)}" r="${PIE_R + 5.5}" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-dasharray="3 2.5"/>`;
-    else g += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5" fill="#fff" stroke="#c75a1c" stroke-width="2"/>`;
+    g += `<line x1="${X.toFixed(1)}" y1="${Y.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#9f4a14" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    if (refDrawn) g += `<circle cx="${Cx.toFixed(1)}" cy="${Cy.toFixed(1)}" r="${PIE_R + 5.5}" fill="none" stroke="#b0571c" stroke-width="2" stroke-dasharray="3 2.5"/>`;
+    else g += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5" fill="#fff" stroke="#9f4a14" stroke-width="2"/>`;
     s += g + '</g>';
     cmpGeom = { X, Y, ax: (X + ex) / 2, ay: (Y + ey) / 2, kind: cmp.kind };
   }
   for (const m of models) {
     const X = m.px.toFixed(1), Y = m.py.toFixed(1);
     s += `<g class="pt" data-id="${m.id}" tabindex="0" role="img" aria-label="${esc(m.label + ' stock mix: U.S. ' + m.model.us + '%, international ' + m.model.intl + '%, bonds ' + m.model.bond + '%, short-term ' + m.model.cash + '%')}">`;
-    if (pinned === m.id) s += `<circle cx="${X}" cy="${Y}" r="${PIE_R + 5.5}" fill="none" stroke="#ff8a3d" stroke-width="2"/>`;
+    if (pinned === m.id) s += `<circle cx="${X}" cy="${Y}" r="${PIE_R + 5.5}" fill="none" stroke="#b0571c" stroke-width="2"/>`;
     s += `<g filter="url(#rrShadow)"><circle cx="${X}" cy="${Y}" r="${PIE_R + 1.8}" fill="#fff"/>${pieSlices(m.px, m.py, PIE_R, m.model, 0.9)}</g></g>`;
   }
   for (const p of poss) {
     s += `<g class="pt" data-id="${esc(p.id)}" tabindex="0" role="img" aria-label="${esc(p.sym)}">`;
-    if (pinned === p.id) s += `<circle cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${DOT_R + 6}" fill="none" stroke="#ff8a3d" stroke-width="2"/>`;
+    if (pinned === p.id) s += `<circle cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${DOT_R + 6}" fill="none" stroke="#b0571c" stroke-width="2"/>`;
     s += `<circle cx="${p.px.toFixed(1)}" cy="${p.py.toFixed(1)}" r="${DOT_R}" fill="${p.color}" stroke="#fff" stroke-width="2.5" filter="url(#rrShadow)"/></g>`;
   }
   // Direct labels: tickers for positions (identity never rides on color alone), stock % above each pie
@@ -2670,7 +2850,7 @@ function drawFrame(items, frame) {
     }
     if (bestPos) {
       const [bx, by] = bestPos;
-      s += `<g class="guide"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="8" fill="#fff8f2" stroke="#ffa462" stroke-width="1.3" stroke-dasharray="4 3" filter="url(#rrShadow)"/>`;
+      s += `<g class="guide"><rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh}" rx="8" fill="#fbf3e6" stroke="#eea36c" stroke-width="1.3" stroke-dasharray="4 3" filter="url(#rrShadow)"/>`;
       s += `<text class="co-eyebrow" x="${(bx + 13).toFixed(1)}" y="${(by + 18).toFixed(1)}">${esc(lines[0])}</text>`;
       s += `<text class="co-main" x="${(bx + 13).toFixed(1)}" y="${(by + 35).toFixed(1)}">${esc(lines[1])}</text>`;
       s += `<text class="co-sub" x="${(bx + 13).toFixed(1)}" y="${(by + 50).toFixed(1)}">${esc(lines[2])}</text></g>`;
@@ -2693,12 +2873,12 @@ function drawHover(id, moveTip = true) {
   const meas = state.prefs.measure;
   const x = hp.px, y = hp.py;
   let s = '';
-  s += `<line x1="${x}" x2="${x}" y1="${y}" y2="${D.mt + ph}" stroke="#5d6784" stroke-dasharray="3 3" stroke-width="1"/>`;
-  s += `<line x1="${D.ml}" x2="${x}" y1="${y}" y2="${y}" stroke="#5d6784" stroke-dasharray="3 3" stroke-width="1"/>`;
+  s += `<line x1="${x}" x2="${x}" y1="${y}" y2="${D.mt + ph}" stroke="#5f5a50" stroke-dasharray="3 3" stroke-width="1"/>`;
+  s += `<line x1="${D.ml}" x2="${x}" y1="${y}" y2="${y}" stroke="#5f5a50" stroke-dasharray="3 3" stroke-width="1"/>`;
   const xl = meas === 'vol' ? fmtPctU(it.x) : fmtNum(it.x), yl = fmtPct(it.y);
   const bw = (t) => t.length * 6.6 + 10;
-  s += `<rect x="${x - bw(xl) / 2}" y="${D.mt + ph + 3}" width="${bw(xl)}" height="17" rx="3" fill="#1d2747"/><text x="${x}" y="${D.mt + ph + 15}" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="600">${esc(xl)}</text>`;
-  s += `<rect x="${D.ml - bw(yl) - 4}" y="${y - 9}" width="${bw(yl)}" height="17" rx="3" fill="#1d2747"/><text x="${D.ml - 8}" y="${y + 3.5}" text-anchor="end" fill="#fff" font-size="10.5" font-weight="600">${esc(yl)}</text>`;
+  s += `<rect x="${x - bw(xl) / 2}" y="${D.mt + ph + 3}" width="${bw(xl)}" height="17" rx="3" fill="#222120"/><text x="${x}" y="${D.mt + ph + 15}" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="600">${esc(xl)}</text>`;
+  s += `<rect x="${D.ml - bw(yl) - 4}" y="${y - 9}" width="${bw(yl)}" height="17" rx="3" fill="#222120"/><text x="${D.ml - 8}" y="${y + 3.5}" text-anchor="end" fill="#fff" font-size="10.5" font-weight="600">${esc(yl)}</text>`;
   if (it.kind === 'model') s += `<g filter="url(#rrShadow)"><circle cx="${x}" cy="${y}" r="${PIE_R + 4.6}" fill="#fff"/>${pieSlices(x, y, PIE_R + 3, it.model, 1)}</g>`;
   else s += `<circle cx="${x}" cy="${y}" r="${DOT_R + 2.5}" fill="${it.color}" stroke="#fff" stroke-width="3" filter="url(#rrShadow)"/>`;
   const lo = (it.kind === 'model' ? PIE_R + 5 : DOT_R + 4);
@@ -2930,7 +3110,7 @@ function renderInsight(items) {
 // ── Range of outcomes (rolling 1-, 3-, 5-year periods, monthly) ──
 const RANGE_N = [12, 36, 60];
 const RANGE_LABEL = { 12: '1-year', 36: '3-year', 60: '5-year' };
-const MIX_RANGE_COLOR = '#5b6b82';
+const MIX_RANGE_COLOR = '#6b675f';
 const monthAfter = m => isoAddMonths(m + '-15', 1).slice(0, 7);
 const monLbl = m => fmtMonYr(m + '-15');
 function contiguousTail(arr) {
@@ -3127,20 +3307,20 @@ function drawRange(frame) {
   panels.forEach((n, k) => {
     const x0 = ml + k * (pw + pgap);
     const z = Math.min(mt + ph, Math.max(mt, sy(0)));
-    s += `<rect x="${x0}" y="${z.toFixed(1)}" width="${pw.toFixed(1)}" height="${(mt + ph - z).toFixed(1)}" fill="#e9edf4" opacity="0.75"/>`;
+    s += `<rect x="${x0}" y="${z.toFixed(1)}" width="${pw.toFixed(1)}" height="${(mt + ph - z).toFixed(1)}" fill="#ece6da" opacity="0.75"/>`;
     for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) {
       const y = sy(v);
       if (Math.abs(v) < step / 1000) continue;
-      s += `<line x1="${x0}" x2="${(x0 + pw).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#eef1f4"/>`;
+      s += `<line x1="${x0}" x2="${(x0 + pw).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#efe9de"/>`;
       if (k === 0) s += `<text class="tick" x="${ml - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end">${pctShort(v)}</text>`;
     }
-    s += `<line x1="${x0}" x2="${(x0 + pw).toFixed(1)}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="#8a93ab" stroke-width="1.2"/>`;
+    s += `<line x1="${x0}" x2="${(x0 + pw).toFixed(1)}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="#8a857b" stroke-width="1.2"/>`;
     if (k === 0) s += `<text class="tick" x="${ml - 8}" y="${(sy(0) + 3.5).toFixed(1)}" text-anchor="end">0%</text><text class="zone" x="${x0 + 8}" y="${mt + ph - 8}">Loss zone</text>`;
     if (all) s += `<text class="ptitle" x="${x0}" y="${mt - 18}">${n === 12 ? '1-year periods' : n === 36 ? '3-year periods (per year)' : '5-year periods (per year)'}</text>`;
     const gap = models.length && poss.length ? (all ? 10 : 28) : 0;
     const cw = order.length ? (pw - gap) / order.length : pw;
     const bw = Math.max(6, Math.min(all ? 14 : 24, cw * 0.45));
-    if (gap) { const sx = x0 + cw * models.length + gap / 2; s += `<line x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${mt}" y2="${mt + ph}" stroke="#dde2ec" stroke-dasharray="3 4"/>`; }
+    if (gap) { const sx = x0 + cw * models.length + gap / 2; s += `<line x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${mt}" y2="${mt + ph}" stroke="#e2dbcc" stroke-dasharray="3 4"/>`; }
     order.forEach((it, i) => {
       const cx = x0 + cw * (i + 0.5) + (it.kind === 'pos' ? gap : 0);
       rview.hit.push({ id: it.id, n, x0: cx - cw / 2, x1: cx + cw / 2, cx });
@@ -3150,12 +3330,12 @@ function drawRange(frame) {
       if (d) {
         if (state.pinned === it.id) {
           const pad = showVals ? 22 : 9;
-          s += `<rect x="${(cx - bw / 2 - 7).toFixed(1)}" y="${(sy(d.max) - pad).toFixed(1)}" width="${(bw + 14).toFixed(1)}" height="${(sy(d.min) - sy(d.max) + pad * 2).toFixed(1)}" rx="9" fill="none" stroke="#ff8a3d" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+          s += `<rect x="${(cx - bw / 2 - 7).toFixed(1)}" y="${(sy(d.max) - pad).toFixed(1)}" width="${(bw + 14).toFixed(1)}" height="${(sy(d.min) - sy(d.max) + pad * 2).toFixed(1)}" rx="9" fill="none" stroke="#b0571c" stroke-width="1.6" stroke-dasharray="4 3"/>`;
         }
         const thin = bw * 0.64;
-        s += `<rect x="${(cx - thin / 2).toFixed(1)}" y="${sy(d.max).toFixed(1)}" width="${thin.toFixed(1)}" height="${Math.max(1, sy(d.min) - sy(d.max)).toFixed(1)}" rx="${(thin / 2).toFixed(1)}" fill="${it.kind === 'model' ? it.color : '#8a93ab'}" opacity="${it.kind === 'model' ? 0.26 : 0.34}"/>`;
+        s += `<rect x="${(cx - thin / 2).toFixed(1)}" y="${sy(d.max).toFixed(1)}" width="${thin.toFixed(1)}" height="${Math.max(1, sy(d.min) - sy(d.max)).toFixed(1)}" rx="${(thin / 2).toFixed(1)}" fill="${it.kind === 'model' ? it.color : '#8a857b'}" opacity="${it.kind === 'model' ? 0.26 : 0.34}"/>`;
         s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${sy(d.p75).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, sy(d.p25) - sy(d.p75)).toFixed(1)}" rx="3" fill="${it.color}" opacity="${it.kind === 'model' ? 0.85 : 0.95}"/>`;
-        s += `<line x1="${(cx - bw / 2 - 3).toFixed(1)}" x2="${(cx + bw / 2 + 3).toFixed(1)}" y1="${sy(d.med).toFixed(1)}" y2="${sy(d.med).toFixed(1)}" stroke="#111a3a" stroke-width="2.5" stroke-linecap="round"/>`;
+        s += `<line x1="${(cx - bw / 2 - 3).toFixed(1)}" x2="${(cx + bw / 2 + 3).toFixed(1)}" y1="${sy(d.med).toFixed(1)}" y2="${sy(d.med).toFixed(1)}" stroke="#151515" stroke-width="2.5" stroke-linecap="round"/>`;
         if (showVals) {
           s += `<text class="val" x="${cx.toFixed(1)}" y="${(sy(d.max) - 6).toFixed(1)}" text-anchor="middle">${pctShort(d.max)}</text>`;
           s += `<text class="val ${d.min < 0 ? 'neg' : ''}" x="${cx.toFixed(1)}" y="${(sy(d.min) + 14).toFixed(1)}" text-anchor="middle">${pctShort(d.min)}</text>`;
@@ -3206,7 +3386,7 @@ function drawRangeHover(h, moveTip = true) {
   const g = $('rangeHoverBg');
   if (!g || !rview.dims) return;
   const { mt, ph } = rview.dims;
-  g.innerHTML = `<rect x="${(h.x0 + 2).toFixed(1)}" y="${mt - 26}" width="${(h.x1 - h.x0 - 4).toFixed(1)}" height="${ph + 26 + 44}" rx="8" fill="#0f1840" opacity="0.05"/>`;
+  g.innerHTML = `<rect x="${(h.x0 + 2).toFixed(1)}" y="${mt - 26}" width="${(h.x1 - h.x0 - 4).toFixed(1)}" height="${ph + 26 + 44}" rx="8" fill="#171717" opacity="0.05"/>`;
   if (moveTip) showRangeTip(h);
 }
 function clearRangeHover() {
@@ -3347,7 +3527,7 @@ function updateStatus() {
 
 // ══ The story at the top of the tab: the trade-off (ladder) and the ride ══════
 // $1,000,000 in each of the eight mixes from the first month every sleeve has data, month-end total-return values.
-const MIX_ON_PANEL = { us:'#ffffff', intl:'#8fb6ff', bond:'#8792c4', cash:'#4f5c9a' };   // the same sleeves on the deep panel
+const MIX_ON_PANEL = { us:'#dcbc7c', intl:'#f0dfb8', bond:'#a39b8c', cash:'#6b675f' };   // the same sleeves on the deep panel
 const HERO_WINS = [0, 120, 60];                       // months: since the start, 10 years, 5 years
 const HERO_EPISODES = [['2008-10', '2009-02', '2008–09'], ['2020-02', '2020-03', '2020'], ['2022-01', '2022-09', '2022']];
 const HERO_EPISODES_LONG = [['1929-09', '1932-06', '1929–32'], ['1937-03', '1938-03', '1937–38'], ['1973-01', '1974-09', '1973–74'], ['2000-09', '2002-09', '2000–02'], ['2008-10', '2009-02', '2008–09'], ['2020-02', '2020-03', '2020']];
@@ -3403,10 +3583,10 @@ function arcPath(R, r, a0, a1) {
   return `M${p(R, a0)}A${R} ${R} 0 ${big} 1 ${p(R, a1)}L${p(r, a1)}A${r} ${r} 0 ${big} 0 ${p(r, a0)}Z`;
 }
 function mixDonut(m, o = {}) {
-  const cols = o.dark ? MIX_ON_PANEL : ALLOC_COLORS, gap = o.gap || '#f4f6fa', R = 49, r = 34;
+  const cols = o.dark ? MIX_ON_PANEL : ALLOC_COLORS, gap = o.gap || '#faf7f0', R = 49, r = 34;
   let a = -Math.PI / 2, g = '';
   for (const k of SLEEVES) { if (!m[k]) continue; const b = a + m[k] / 100 * 2 * Math.PI; g += `<path d="${arcPath(R, r, a, b)}" fill="${cols[k]}" stroke="${gap}" stroke-width="1.6" fill-rule="evenodd"/>`; a = b; }
-  const ink = o.dark ? '#ffffff' : '#111a3a', sub = o.dark ? '#aebae0' : '#5d6784';
+  const ink = o.dark ? '#ffffff' : '#151515', sub = o.dark ? '#dcd6c8' : '#5f5a50';
   const label = o.small ? `<text x="50" y="57" text-anchor="middle" style="fill:${ink};font-weight:700;font-variation-settings:'wdth' 78;font-size:25px">${m.pct}%</text>`
     : `<text x="50" y="53" text-anchor="middle" style="fill:${ink};font-weight:700;font-variation-settings:'wdth' 78;font-size:23px">${m.pct}%</text><text x="50" y="68" text-anchor="middle" style="fill:${sub};font-size:11.5px">stock</text>`;
   return `<svg viewBox="0 0 100 100" role="img" aria-label="${m.pct}% stock: ${esc(mixLine(m))}">${g}${label}</svg>`;
@@ -3566,8 +3746,8 @@ function rideRender(draw) {
     fm = t => t === 0 ? '$0' : '$' + (+t.toFixed(2)) + 'M';
   }
   let g = '';
-  for (const t of ticks) g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e9edf4"/><text x="${ml - 8}" y="${Y(t) + 4}" text-anchor="end">${fm(t)}</text>`;
-  g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(1)}" y2="${Y(1)}" stroke="#8a93ab"/><text x="${W - mr + 12}" y="${Y(1) + 4}">$1M put in</text>`;
+  for (const t of ticks) g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(t)}" y2="${Y(t)}" stroke="#ece6da"/><text x="${ml - 8}" y="${Y(t) + 4}" text-anchor="end">${fm(t)}</text>`;
+  g += `<line x1="${ml}" x2="${W - mr + 8}" y1="${Y(1)}" y2="${Y(1)}" stroke="#8a857b"/><text x="${W - mr + 12}" y="${Y(1) + 4}">$1M put in</text>`;
   const path = a => a.v.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
   R.forEach((a, k) => { const p = MODELS[k].pct; if (p !== state.prefs.heroSel && vis(p)) g += `<path class="ride-o" d="${path(a)}"/>`; });
   for (const k of [0, 7]) { const p = MODELS[k].pct, y = Y(R[k].end); if (p !== state.prefs.heroSel && vis(p) && (y < Y(sel.end) - 22 || y > Y(sel.end) + 24)) g += `<text x="${X(hero.len) + 6}" y="${y + 4}">${p}%</text>`; }
@@ -3579,7 +3759,7 @@ function rideRender(draw) {
   let u = '';
   const tstep = (Hu - ut - ub) / (-floor / 0.2) < 20 ? 0.4 : 0.2, uticks = [];
   for (let t = 0; t >= floor + 0.05; t -= tstep) uticks.push(+t.toFixed(2));
-  for (const t of uticks) u += `<line x1="${ml}" x2="${W - mr + 8}" y1="${UY(t)}" y2="${UY(t)}" stroke="${t === 0 ? '#8a93ab' : '#e9edf4'}"/><text x="${ml - 8}" y="${UY(t) + 4}" text-anchor="end">${t === 0 ? 'At a high' : fmtPctU(t, 0)}</text>`;
+  for (const t of uticks) u += `<line x1="${ml}" x2="${W - mr + 8}" y1="${UY(t)}" y2="${UY(t)}" stroke="${t === 0 ? '#8a857b' : '#ece6da'}"/><text x="${ml - 8}" y="${UY(t) + 4}" text-anchor="end">${t === 0 ? 'At a high' : fmtPctU(t, 0)}</text>`;
   const every = sel.N > 600 ? 10 : sel.N > 150 ? 2 : 1;
   sel.lab.forEach((l, i) => { const y = +l.slice(0, 4) + 1; if (l.endsWith('-12') && y % every === 0) u += `<text x="${X(i)}" y="${Hu - 5}" text-anchor="middle">${y}</text>`; });
   let lastR = -1e9;
@@ -3632,14 +3812,14 @@ function rideMini(a) {
   const pts = a.under.map((d, i) => X(i).toFixed(1) + ' ' + Y(d).toFixed(1)).join('L');
   const grid = (floor < -0.6 ? [-0.2, -0.4, -0.6, -0.8] : [-0.2, -0.4]).map(t => `<line x1="0" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(255,255,255,.1)" vector-effect="non-scaling-stroke"/>`).join('');
   return `<div class="rk"><span>Below its last high, month by month</span><span>deepest <b>${fmtPctU(a.dd.dd)}</b></span></div>
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}<path d="M0 ${Y(0)}L${pts}L${W} ${Y(0)}Z" fill="rgba(255,255,255,.09)"/><path d="M${pts}" fill="none" stroke="#ffa462" stroke-width="1.8" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.4)" vector-effect="non-scaling-stroke"/></svg>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${grid}<path d="M0 ${Y(0)}L${pts}L${W} ${Y(0)}Z" fill="rgba(255,255,255,.09)"/><path d="M${pts}" fill="none" stroke="#eea36c" stroke-width="1.8" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.4)" vector-effect="non-scaling-stroke"/></svg>
     <div class="ax"><span>${monLbl(a.lab[1])}</span><span>same ${fmtPctU(floor, 0)} scale for every mix</span><span>${monLbl(a.lab[a.N])}</span></div>`;
 }
 function heroPanel(ready) {
   const b = hero.beat, view = state.prefs.heroView, intro = !!(b && b.intro), m = modelOf(state.prefs.heroSel), long = heroLong();
   const a = ready ? heroRun(m.pct, state.prefs.heroN) : null;
   $('rrBigLbl').textContent = long ? (intro ? 'Every mix starts in' : 'What it earned a year') : 'What $1,000,000 became';
-  $('rrPD').innerHTML = intro ? '' : mixDonut(m, { dark: true, gap: '#1c2d78', small: true });
+  $('rrPD').innerHTML = intro ? '' : mixDonut(m, { dark: true, gap: '#262523', small: true });
   $('rrPD').hidden = intro;
   $('rrSN').textContent = intro ? 'Eight mixes' : mixTitle(m);
   $('rrSM').textContent = intro ? '20% to 100% stock, the rest in bonds and short-term' : mixLine(m);
