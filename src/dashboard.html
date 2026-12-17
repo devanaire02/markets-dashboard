@@ -82,6 +82,8 @@ svg text { font-family: var(--ui); fill: var(--muted); }
 .ln.focus { stroke-width: calc(var(--w, 2.2) + 1px); }
 .ln.dim { stroke: var(--dim) !important; }
 .ln.gone, .lbl.gone, .end.gone { opacity: 0; }
+.wash { transition: opacity .6s ease; }
+.figure:has(.ln.gone[data-tk="SPY"]) .wash { opacity: 0; }
 .lbl text { transition: fill .5s ease; }
 .lbl.dim text, .lbl.dim .v { fill: color-mix(in oklab, var(--ink) 30%, var(--bg)); }
 .end { transition: fill .5s ease, opacity .5s ease; }
@@ -114,6 +116,11 @@ svg text { font-family: var(--ui); fill: var(--muted); }
 .big .sub { display: block; margin-top: .6rem; font-size: .95rem; line-height: 1.45; opacity: .92; }
 .big .sub b { font-weight: 600; }
 .big .sub .neg { color: var(--neg-hi); } .big .sub .pos { color: var(--pos-hi); }
+.bigspark { display: block; height: clamp(2.6rem, 4.5vh, 3.6rem); margin-top: .8rem; }
+.bigspark svg, .fs svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fig { grid-template-columns: minmax(0, 1fr) clamp(4.5rem, 6vw, 7rem); column-gap: 1rem; align-items: center; }
+.fig .k, .fig .v { grid-column: 1; }
+.fs { grid-column: 2; grid-row: 1 / span 2; height: 2.1rem; opacity: .9; }
 .figs-list { list-style: none; margin: 0; padding: 1rem 0 0; display: grid; gap: .2rem; border-top: 1px solid rgba(255,255,255,.14); }
 .fig { width: calc(100% + .55rem); margin-left: -.55rem; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; display: grid; gap: .1rem; padding: .45rem .55rem; border-radius: .45rem; transition: background-color .25s ease, box-shadow .25s ease; }
 .fig:hover { background: rgba(255,255,255,.06); }
@@ -796,6 +803,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
         <span class="lbl" id="mkBigLbl">&nbsp;</span>
         <span class="num tnum" id="mkBigNum">—</span>
         <span class="sub" id="mkBigSub">&nbsp;</span>
+        <span class="bigspark" id="mkBigSpark" aria-hidden="true"></span>
       </button>
       <ul class="figs-list" id="mkFigs"></ul>
       <div class="note-slot">
@@ -1473,7 +1481,7 @@ const PANEL_FIGS = [
 ];
 const MK_VIEWS = ['paths', 'all', 'lines', 'front'];
 const LANE_OF = g => (g === 'vol' || g === 'fx') ? 'volfx' : g;
-const MK = { view: 'paths', focus: null, group: 'all', q: '', sort: { key: null, dir: 'desc' }, beat: null, rows: [], built: '', hc: null };
+const MK = { view: 'paths', focus: null, groups: new Set(), q: '', sort: { key: null, dir: 'desc' }, beat: null, rows: [], built: '', hc: null };
 (() => { const u = store.getJSON(LS.ui) || {}; if (MK_VIEWS.includes(u.view)) MK.view = u.view; })();
 const saveUi = () => store.setJSON(LS.ui, { view: MK.view });
 const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -1535,11 +1543,24 @@ function setBig(spec) {
     }
   }
   lbl.innerHTML = (spec.kind === 'intro' ? '' : lineKey(spec.tk)) + esc(L); num.textContent = V; sub.innerHTML = T; el.dataset.sign = sign;
+  $('mkBigSpark').innerHTML = spec.kind === 'ytd' || spec.kind === 'dd' ? sparkSvg(spec.tk, 300, 54, true) : '';
+}
+// A figure's year in one small line, drawn on the onyx panel: gold if it is up, copper if down; the big one marks its high and low
+function sparkSvg(tk, w, h, big) {
+  const p = ytdPath(tk); if (!p || p.r.length < 2) return '';
+  const lo = Math.min(0, ...p.r), hi = Math.max(0, ...p.r), pad = big ? 5 : 3, X = i => pad + i / (p.r.length - 1) * (w - 2 * pad), Y = v => pad + (hi - v) / ((hi - lo) || 1) * (h - 2 * pad);
+  const last = p.r[p.r.length - 1], c = last <= -zeroAt(1) ? '#eea36c' : '#dcbc7c';
+  let s = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="${pad}" x2="${w - pad}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(220,214,200,.32)" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`;
+  if (big) s += `<path d="M${X(0)} ${Y(0)}${p.r.map((v, i) => 'L' + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('')}L${X(p.r.length - 1)} ${Y(0)}Z" fill="${c}" opacity=".12"/>`;
+  s += `<path d="${p.r.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${big ? 1.6 : 1.3}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  if (big) { let a = 0, b = 0; p.r.forEach((v, i) => { if (v > p.r[a]) a = i; if (v < p.r[b]) b = i; });
+    s += `<circle cx="${X(a)}" cy="${Y(p.r[a])}" r="2.6" fill="#fffdf8"/><circle cx="${X(b)}" cy="${Y(p.r[b])}" r="2.6" fill="#eea36c"/><circle cx="${X(p.r.length - 1)}" cy="${Y(last)}" r="3" fill="${c}"/>`; }
+  return s + '</svg>';
 }
 function renderFigs() {
   $('mkFigs').innerHTML = PANEL_FIGS.filter(f => DATA.metrics(f.tk)).map(f => {
     const m = DATA.metrics(f.tk), v = f.kind === 'yield' ? `<span>${fmtPctU(m.yield12)}</span>` : `<span class="${sgn(m.ytd)}">${fmtPct(m.ytd)}</span>`;
-    return `<li><button type="button" class="fig" data-tk="${f.tk}" data-kind="${f.kind || 'ytd'}" aria-pressed="${MK.focus === f.tk}"><span class="k">${f.kind === 'yield' ? '' : lineKey(f.tk)}${esc(f.k)}</span><span class="v tnum">${v}</span></button></li>`;
+    return `<li><button type="button" class="fig" data-tk="${f.tk}" data-kind="${f.kind || 'ytd'}" aria-pressed="${MK.focus === f.tk}"><span class="k">${f.kind === 'yield' ? '' : lineKey(f.tk)}${esc(f.k)}</span><span class="v tnum">${v}</span>${f.kind === 'yield' ? '' : `<span class="fs" aria-hidden="true">${sparkSvg(f.tk, 120, 34)}</span>`}</button></li>`;
   }).join('');
 }
 function defaultCaption() {
@@ -1592,6 +1613,7 @@ function buildPaths() {
   const base = lines[0].p.d;
   base.forEach((d, i) => { if (i === 0 || d.slice(5, 7) !== base[i - 1].slice(5, 7)) { const lab = isoToDate(d).toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }); if (i > 0 || base.length < 30) g += `<text x="${X(d)}" y="${H - .5 * R}" font-size="${.78 * R}" text-anchor="middle">${lab}</text>`; } });
   g += `<g id="mkDD"></g>`;
+  { const sp = lines.find(x => x.tk === 'SPY'); if (sp) g += `<defs><linearGradient id="mkWash" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b98f42" stop-opacity=".22"/><stop offset="1" stop-color="#b98f42" stop-opacity="0"/></linearGradient></defs><path class="wash" d="M${X(sp.p.d[0])} ${Y(0)}${sp.p.d.map((d, i) => 'L' + X(d).toFixed(1) + ' ' + Y(sp.p.r[i]).toFixed(1)).join('')}L${X(sp.p.d[sp.p.d.length - 1])} ${Y(0)}Z" fill="url(#mkWash)"/>`; }
   for (const x of lines) g += `<path class="ln" data-tk="${x.tk}" d="${x.p.d.map((d, i) => (i ? 'L' : 'M') + X(d).toFixed(1) + ' ' + Y(x.p.r[i]).toFixed(1)).join('')}" stroke="${x.c}"${x.w ? ` style="--w:${x.w}px"` : ''}${x.dash ? ` stroke-dasharray="${x.dash}"` : ''}/>`;
   const labs = lines.map(x => ({ x, y: Y(x.p.r[x.p.r.length - 1]) })).sort((a, b) => a.y - b.y), gap = 2.3 * R;
   for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < gap) labs[i].y = labs[i - 1].y + gap;
@@ -1605,6 +1627,11 @@ function buildPaths() {
   g += `<line id="mkCross" y1="${mt}" y2="${H - mb}" stroke="var(--ink)" stroke-width="1" opacity="0"/><rect id="mkHit" x="${ml}" y="${mt}" width="${Math.max(0, W - ml - mr)}" height="${Math.max(0, H - mt - mb)}" fill="transparent"/>`;
   svg.innerHTML = g;
   svg._paths = { lines, X, Y, ml, mr, mt, mb, W, H, d0, span };
+  if (!MK.drawn && !MK.beat && !reducedMotion()) {   // the first time the page opens, the lines draw themselves in once
+    MK.drawn = true;
+    svg.querySelectorAll('.ln').forEach((el, i) => { const L = el.getTotalLength(); el.animate([{ strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDasharray: `${L} ${L}`, strokeDashoffset: 0 }], { duration: 1600, delay: 150 + i * 120, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'backwards' }); });
+    svg.querySelectorAll('.lbl, .end, .wash').forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 1500, fill: 'backwards' }));
+  }
   const tip = $('mkTip'), hit = $('mkHit'), cross = $('mkCross');
   hit.addEventListener('pointermove', e => {
     const b = svg.getBoundingClientRect(), t = (e.clientX - b.left - ml) / (W - ml - mr), target = isoAddDays(d0, Math.round(t * span));
@@ -1655,7 +1682,7 @@ function buildStrip() {
   }
   const pts = MK.rows.map(r => ({ r, m: DATA.metrics(r.ticker) })).filter(p => p.m && ok(p.m.ytd));
   if (!pts.length || W < 50) { svg.innerHTML = `<text x="0" y="24" font-size="15">Waiting for data.</text>`; return; }
-  const ml = 10.5 * R, mr = 1.5 * R, mt = 1.8 * R, laneH = (H - mt - .4 * R) / lanes.length;
+  const ml = 12 * R, mr = 1.5 * R, mt = 1.8 * R, laneH = (H - mt - .4 * R) / lanes.length;
   const vals = pts.map(p => p.m.ytd), ticks = niceTicks(Math.min(0, ...vals), Math.max(0, ...vals), 8);
   const x0 = ticks[0], x1 = ticks[ticks.length - 1], X = v => ml + (v - x0) / (x1 - x0) * (W - ml - mr);
   let g = '';
@@ -1665,9 +1692,9 @@ function buildStrip() {
   const dots = [];
   lanes.forEach((ln, li) => {
     const cy = mt + laneH * li + laneH / 2;
-    if (li) g += `<line x1="0" x2="${W - mr}" y1="${mt + laneH * li}" y2="${mt + laneH * li}" stroke="var(--grid)"/>`;
-    g += `<text class="lane-lbl" data-lane="${ln.id}" x="0" y="${cy + .32 * R}" font-size="${.86 * R}" font-weight="550" style="fill:var(--ink)">${esc(ln.label)}</text>`;
-    const mine = pts.filter(p => LANE_OF(p.r.group) === ln.id).sort((a, b) => a.m.ytd - b.m.ytd), placed = [], dr = .42 * R;
+    if (li % 2 === 0) g += `<rect x="0" y="${mt + laneH * li}" width="${W - mr}" height="${laneH}" fill="rgba(60,48,20,.035)"/>`;
+    g += `<text class="lane-lbl" data-lane="${ln.id}" x="${.6 * R}" y="${cy + .4 * R}" font-size="${1.12 * R}" style="fill:var(--ink);font-family:var(--display)">${esc(ln.label)}</text>`;
+    const mine = pts.filter(p => LANE_OF(p.r.group) === ln.id).sort((a, b) => a.m.ytd - b.m.ytd), placed = [], dr = Math.min(.62 * R, laneH / 7);
     mine.forEach((p, i) => {
       const x = X(p.m.ytd); let k = 0, y = cy;
       while (placed.some(q => Math.abs(q.x - x) < 2.2 * dr && Math.abs(q.y - y) < 2.2 * dr) && k < 10) { k++; y = cy + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 2.1 * dr; }
@@ -1676,8 +1703,8 @@ function buildStrip() {
     });
   });
   for (const d of dots) {
-    g += `<g data-tk="${d.p.r.ticker}" data-lane="${d.lane}" class="dg"><circle class="dot" cx="${d.x}" cy="${d.y}" r="${.42 * R}" fill="${d.p.m.ytd >= 0 ? 'var(--upm)' : 'var(--dot)'}" stroke="#fff" stroke-width="1.6" style="--fx:${X(0) - d.x}px"/>`;
-    g += `<text class="dlab${d.lab ? '' : ' gone'}" x="${d.x}" y="${d.y - .75 * R}" text-anchor="middle" font-size="${.72 * R}">${esc(d.p.r.ticker)}</text><circle cx="${d.x}" cy="${d.y}" r="${.9 * R}" fill="transparent"/></g>`;
+    g += `<g data-tk="${d.p.r.ticker}" data-lane="${d.lane}" class="dg"><circle class="dot" cx="${d.x}" cy="${d.y}" r="${Math.min(.62 * R, (H - mt) / lanes.length / 7)}" fill="${d.p.m.ytd >= 0 ? 'var(--upm)' : 'var(--dot)'}" stroke="#fffdf8" stroke-width="1.8" style="--fx:${X(0) - d.x}px"/>`;
+    g += `<text class="dlab${d.lab ? '' : ' gone'}" x="${d.x}" y="${d.y - 1 * R}" text-anchor="middle" font-size="${.78 * R}" style="paint-order:stroke;stroke:#fbf8f1;stroke-width:3px">${esc(d.p.r.ticker)}</text><circle cx="${d.x}" cy="${d.y}" r="${.9 * R}" fill="transparent"/></g>`;
   }
   svg.innerHTML = g;
   svg._strip = { lanes };
@@ -1692,7 +1719,7 @@ function buildStrip() {
 }
 function applyStrip(beat, fwd) {
   const svg = $('mkChart'); if (!svg._strip) return;
-  const hi = beat && beat.hi ? new Set(beat.hi) : null, focus = beat ? beat.cur : MK.focus;
+  const hi = beat && beat.hi ? new Set(beat.hi) : (!beat && MK.groups.size ? new Set([...MK.groups].map(LANE_OF)) : null), focus = beat ? beat.cur : MK.focus;
   svg.querySelectorAll('.dg').forEach(el => {
     const dot = el.querySelector('.dot'), lab = el.querySelector('.dlab');
     dot.classList.toggle('dim', !!hi && !hi.has(el.dataset.lane));
@@ -1727,7 +1754,7 @@ function buildLines() {
   let g = '';
   for (const v of ticks) g += `<line x1="${ml}" x2="${W - mr + R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v) < 1e-9 ? 'var(--zero)' : 'var(--grid)'}" stroke-width="${Math.abs(v) < 1e-9 ? 1.3 : 1}"/><text x="${ml - .5 * R}" y="${Y(v) + .3 * R}" text-anchor="end" font-size="${.78 * R}">${Math.abs(v) < 1e-9 ? '0%' : fmtPct(v, 0)}</text>`;
   g += monthTicks(base, X, H, R);
-  for (const x of lines) if (x !== spy) g += `<path class="pl" data-tk="${esc(x.tk)}" d="${P(x)}" fill="none" stroke="#c9c1b1" stroke-width="1.1" stroke-linejoin="round"/>`;
+  for (const x of lines) if (x !== spy) g += `<path class="pl" data-tk="${esc(x.tk)}" data-g="${esc(x.r.group)}" d="${P(x)}" fill="none" stroke="#c9c1b1" stroke-width="1.1" stroke-linejoin="round"/>`;
   if (spy) g += `<path d="${P(spy)}" fill="none" stroke="#b98f42" stroke-width="3.2" stroke-linejoin="round"/>`;
   g += `<g id="mkHot"></g><g id="mkFoc"></g>`;
   if (spy) { const v = spy.p.r[spy.p.r.length - 1]; g += `<circle cx="${X(base[base.length - 1])}" cy="${Y(v)}" r="${.32 * R}" fill="#b98f42" stroke="#fff" stroke-width="2"/><text x="${X(base[base.length - 1]) + .8 * R}" y="${Y(v) + .3 * R}" font-size="${.86 * R}" font-weight="600" style="fill:var(--ink)">S&amp;P 500 ${fmtPct(v)}</text>`; }
@@ -1757,7 +1784,8 @@ function buildLines() {
 }
 function applyLines(beat) {
   const L = $('mkChart')._lines; if (!L) return;
-  const tk = beat ? beat.cur : MK.focus;
+  const tk = beat ? beat.cur : MK.focus, pick = !beat && MK.groups.size ? MK.groups : null;
+  $('mkChart').querySelectorAll('.pl').forEach(el => { const on = !!pick && pick.has(el.dataset.g); el.setAttribute('stroke', on ? '#57534c' : pick ? '#ddd6c7' : '#c9c1b1'); el.setAttribute('stroke-width', on ? 1.5 : 1.1); if (on) el.parentNode.insertBefore(el, $('mkHot')); });
   L.mark(tk && tk !== 'SPY' ? L.lines.find(x => x.tk === tk) : null);
 }
 
@@ -1856,8 +1884,9 @@ const COLS = [
 ];
 function renderChips() {
   const groups = marketGroups(MK.rows);
-  if (MK.group !== 'all' && !groups.some(g => g.id === MK.group)) MK.group = 'all';
-  $('mkChips').innerHTML = [{ id: 'all', label: 'All' }, ...groups].map(g => `<button type="button" class="chip" data-g="${g.id}" aria-pressed="${MK.group === g.id}">${esc(g.label)}</button>`).join('');
+  for (const id of [...MK.groups]) if (!groups.some(g => g.id === id)) MK.groups.delete(id);
+  // pick one category or several; click again to take one away; All clears the picks
+  $('mkChips').innerHTML = [{ id: 'all', label: 'All' }, ...groups].map(g => `<button type="button" class="chip" data-g="${g.id}" aria-pressed="${g.id === 'all' ? !MK.groups.size : MK.groups.has(g.id)}">${esc(g.label)}</button>`).join('');
 }
 function cell(k, m) {
   if (!m) return `<td class="muted">—</td>`;
@@ -1884,7 +1913,7 @@ function renderTable() {
   const q = MK.q.trim().toLowerCase();
   let body = '';
   for (const g of groups) {
-    if (MK.group !== 'all' && MK.group !== g.id) continue;
+    if (MK.groups.size && !MK.groups.has(g.id)) continue;
     let rows = MK.rows.filter(r => r.group === g.id && (!q || (r.name + ' ' + r.ticker + ' ' + (r.sub || '')).toLowerCase().includes(q)));
     if (!rows.length) continue;
     if (MK.sort.key) {
@@ -2010,7 +2039,7 @@ function wireMarkets() {
   });
   $('mkFigs').addEventListener('click', e => { const b = e.target.closest('.fig'); if (b) setFocus(b.dataset.tk); });
   $('mkBig').addEventListener('click', () => { if (MK.focus) setFocus(MK.focus); });
-  $('mkChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; MK.group = b.dataset.g; renderChips(); renderTable(); });
+  $('mkChips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const g = b.dataset.g; if (g === 'all') MK.groups.clear(); else if (MK.groups.has(g)) MK.groups.delete(g); else MK.groups.add(g); renderChips(); renderTable(); renderChart(); });
   $('mkSearch').addEventListener('input', e => { MK.q = e.target.value; renderTable(); });
   $('mkTable').tHead.addEventListener('click', e => {
     const th = e.target.closest('th[data-k]'); if (!th || th.dataset.k === 'rangePct') return;
