@@ -1523,7 +1523,7 @@ function renderHeader() {
 function renderHeadline() {
   const view = MK.beat ? MK.beat.view : MK.view, spy = DATA.metrics('SPY'), agg = DATA.metrics('AGG'), el = $('mkHeadline');
   if (!spy || !ok(spy.ytd)) { el.textContent = 'Markets at the close'; return; }
-  const lead = esc(upDown(spy.ytd, 'The S&P 500 is'));
+  const lead = esc(upDown(spy.ytd, 'The S&P 500 is')).replace(/ (up|down) ([\d.]+%)$/, ' $1 <b>$2</b>');
   let h = `${lead} this year.` + (agg && ok(agg.ytd) ? `<br>${esc(upDown(agg.ytd, 'US bonds are'))}.` : '');
   if (view === 'lines') {
     const n = MK.rows.filter(r => ytdPath(r.ticker)).length;
