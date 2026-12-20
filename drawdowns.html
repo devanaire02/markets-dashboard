@@ -1191,7 +1191,7 @@ function headlineHtml() {
     ? 'Every year has a drop along the way. Most years still finish higher.'
     : 'Every year has a drop along the way. Many years still finish higher.');
   const k = t.indexOf('. ');
-  return k > 0 ? `${esc(t.slice(0, k + 1))}<br>${esc(t.slice(k + 2))}` : esc(t);
+  return (k > 0 ? `${esc(t.slice(0, k + 1))}<br>${esc(t.slice(k + 2))}` : esc(t)).replace('still finish higher', 'still <b>finish higher</b>');
 }
 function renderText(animate) {
   const where = market === 'positions' ? S.where : `${S.name}, every calendar year from ${ST.first} to ${ST.last}${S.ytd ? `, plus ${CY} so far` : ''}`;
