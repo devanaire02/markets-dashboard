@@ -47,9 +47,13 @@ button, input, select { font: inherit; color: inherit; }
 /* ── Markets: chart on the left, deep panel of key figures on the right ── */
 .mk-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 26rem); gap: 0 clamp(1.5rem, 2.8vw, 3.5rem); padding-left: var(--padx); }
 .mk-main { padding: var(--pt) 0 1rem; min-width: 0; display: flex; flex-direction: column; }
-.where { margin: 0 0 .55rem; font-size: .95rem; color: var(--muted); }
-.headline { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(2.3rem, 2.7vw + .6rem, 4.3rem); line-height: 1.04; letter-spacing: -.022em; text-wrap: balance; max-width: 26ch; }
-.headline em { font-style: italic; color: var(--gold); }
+.where { margin: .7rem 0 0; font-size: .95rem; color: var(--muted); }
+.headline { margin: 0; font-family: var(--display); font-weight: 300; font-size: clamp(2.1rem, 2.2vw + .5rem, 3.6rem); line-height: 1.06; letter-spacing: -.022em; text-wrap: balance; max-width: 26ch; }
+.headline em { font-style: normal; color: inherit; }
+.headline b { font-weight: 500; }
+/* the kicker: the setup in gold capitals over a plain statement */
+.kicker { display: flex; align-items: center; gap: 1rem; margin: 0 0 .6rem; font: 500 clamp(1rem, 1.1vw, 1.3rem)/1.2 var(--ui); font-stretch: 118%; letter-spacing: .15em; text-transform: uppercase; color: var(--gold); }
+.kicker::before { content: ""; flex: none; width: 3rem; height: 1.5px; background: currentColor; }
 .mk-bar { display: flex; align-items: center; gap: .6rem 1.3rem; flex-wrap: wrap; margin: 1.3rem 0 .5rem; }
 .views { display: flex; gap: 1.2rem; }
 .views button { background: none; border: 0; padding: .3rem 0; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; font-size: .92rem; }
@@ -58,7 +62,7 @@ button, input, select { font: inherit; color: inherit; }
 .present-btn:hover { background: #e6cc95; }
 .present-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .alt { display: flex; align-items: stretch; gap: clamp(.5rem, .8vw, 1rem); border-top: 1px solid var(--hair); padding-top: .85rem; margin-top: .7rem; }
-.alt > p { margin: 0; align-self: center; min-width: 8.2rem; font: italic 300 clamp(1.15rem, .7vw + .7rem, 1.55rem)/1.1 var(--display); color: var(--gold); }
+.alt > p { margin: 0; align-self: center; min-width: 8.2rem; font: 300 clamp(1.15rem, .7vw + .7rem, 1.55rem)/1.1 var(--display); color: var(--gold); }
 .alt button { display: flex; align-items: center; gap: .75rem; flex: 1 1 0; min-width: 0; max-width: 19rem; text-align: left; cursor: pointer; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); padding: .5rem .95rem .5rem .6rem; transition: background-color .3s ease, border-color .3s ease, color .3s ease; }
 .alt button:hover { border-color: #b98f42; }
 .alt button[aria-pressed="true"] { background: #171717; border-color: #171717; color: var(--side-ink); }
@@ -384,7 +388,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR #rrSvg .tick { font-size: calc(10.5px * var(--rr-scale)); fill: var(--gray-500); }
 #viewRR #rrSvg .lbl { font-size: calc(12px * var(--rr-scale)); font-weight: 600; fill: var(--gray-900); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
 #viewRR #rrSvg .lbl.m { fill: var(--gray-700); font-weight: 600; font-size: calc(10.5px * var(--rr-scale)); }
-#viewRR #rrSvg .hint { font-family: var(--font-sans); font-size: calc(11px * var(--rr-scale)); font-style: italic; fill: #a39b8c; pointer-events: none; }
+#viewRR #rrSvg .hint { font-family: var(--font-sans); font-size: calc(11px * var(--rr-scale)); fill: #a39b8c; pointer-events: none; }
 #viewRR #rrSvg .guide { pointer-events: none; transition: opacity 0.2s var(--ease); }
 #viewRR #rrSvg .co-eyebrow { font-size: calc(10px * var(--rr-scale)); font-weight: 600; fill: #80591a; letter-spacing: 0.06em; }
 #viewRR #rrSvg .co-main { font-size: calc(11.5px * var(--rr-scale)); font-weight: 600; fill: #151515; }
@@ -426,7 +430,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR #rangeSvg .val.neg { fill: var(--neg-700); }
 #viewRR #rangeSvg .xl { font-size: calc(11px * var(--rr-scale)); font-weight: 600; fill: var(--gray-900); }
 #viewRR #rangeSvg .xl.m { fill: var(--gray-700); font-size: calc(10.5px * var(--rr-scale)); }
-#viewRR #rangeSvg .zone { font-family: var(--font-sans); font-size: calc(10.5px * var(--rr-scale)); font-style: italic; fill: #9f4a14; }
+#viewRR #rangeSvg .zone { font-family: var(--font-sans); font-size: calc(10.5px * var(--rr-scale)); fill: #9f4a14; }
 #viewRR #rangeSvg .ptitle { font-family: var(--font-serif); font-size: calc(13px * var(--rr-scale)); font-weight: 600; fill: var(--gray-900); }
 #viewRR #rangeSvg .axis-title { font-family: var(--font-sans); font-size: calc(11.5px * var(--rr-scale)); fill: var(--gray-600); font-weight: 500; }
 #viewRR #rangeSvg .cap { font-family: var(--font-sans); font-size: calc(11px * var(--rr-scale)); fill: var(--gray-500); }
@@ -779,8 +783,9 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 <div id="viewMk">
   <div class="mk-page">
     <section class="mk-main" aria-labelledby="mkHeadline">
-      <p class="where" id="mkWhere">&nbsp;</p>
+      <p class="kicker">Markets at the close</p>
       <h1 class="headline" id="mkHeadline">Markets at the close</h1>
+      <p class="where" id="mkWhere">&nbsp;</p>
       <div class="mk-bar">
         <button type="button" class="present-btn" id="mkPresent" aria-pressed="false" title="Walk a client through the markets: → next, ← back, F or Esc for the full view">Present</button>
         <div class="legend" id="mkLegend"></div>
@@ -858,8 +863,9 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 
 <div class="rr-hero">
   <section class="rr-story" id="rrStory" aria-labelledby="rrHeadline">
+    <p class="kicker">Risk and return</p>
+    <h1 class="headline" id="rrHeadline">More stock grew more money, and <span class="dn">fell further</span> along the way.</h1>
     <p class="where" id="rrWhere">&nbsp;</p>
-    <h1 class="headline" id="rrHeadline">More stock grew <em>more money</em>, and <span class="dn">fell further</span> along the way.</h1>
     <div class="mk-bar rr-bar">
       <div class="views" id="rrViews" role="group" aria-label="Chart">
         <button type="button" data-v="ladder" aria-pressed="true">The trade-off</button>
@@ -1501,17 +1507,17 @@ function renderHeadline() {
   const view = MK.beat ? MK.beat.view : MK.view, spy = DATA.metrics('SPY'), agg = DATA.metrics('AGG'), el = $('mkHeadline');
   if (!spy || !ok(spy.ytd)) { el.textContent = 'Markets at the close'; return; }
   const lead = esc(upDown(spy.ytd, 'The S&P 500 is'));
-  let h = `${lead} this year.` + (agg && ok(agg.ytd) ? `<br><em>${esc(upDown(agg.ytd, 'US bonds are'))}.</em>` : '');
+  let h = `${lead} this year.` + (agg && ok(agg.ytd) ? `<br>${esc(upDown(agg.ytd, 'US bonds are'))}.` : '');
   if (view === 'lines') {
     const n = MK.rows.filter(r => ytdPath(r.ticker)).length;
-    h = `One year,<br><em>${n} ways through it.</em>`;
+    h = `One year,<br>${n} ways through it.`;
   } else if (view === 'all') {
     const pts = MK.rows.map(r => DATA.metrics(r.ticker)).filter(m => m && ok(m.ytd)), up = pts.filter(m => m.ytd >= zeroAt(1)).length;
-    h = `${lead} this year.<br><em>${up} of ${pts.length} benchmarks are higher.</em>`;
+    h = `${lead} this year.<br>${up} of ${pts.length} benchmarks are higher.`;
   } else if (view === 'front') {
     const p = ytdPath('SPY');
     if (p) { let k = 0; p.r.forEach((v, i) => { if (v > p.r[k]) k = i; });
-      if (p.r[k] - spy.ytd > 0.02) h = `${lead}.<br><em>On ${esc(fmtShort(p.d[k]))} it was up ${(p.r[k] * 100).toFixed(1)}%.</em>`; }
+      if (p.r[k] - spy.ytd > 0.02) h = `${lead}.<br>On ${esc(fmtShort(p.d[k]))} it was up ${(p.r[k] * 100).toFixed(1)}%.`; }
   }
   if (el.innerHTML !== h) el.innerHTML = h;
 }
@@ -3694,8 +3700,8 @@ function heroRender(draw, quiet) {
   hero.show = b && b.view === 'ride' && b.show ? new Set(b.show) : null;
   $('rrWhere').textContent = heroWhere();
   $('rrHeadline').innerHTML = view === 'ride'
-    ? 'The <em>growth</em> was there. So were the <span class="dn">drops</span> on the way to it.'
-    : 'More stock grew <em>more money</em>, and <span class="dn">fell further</span> along the way.';
+    ? 'The growth was there. So were the <span class="dn">drops</span> on the way to it.'
+    : 'More stock grew more money, and <span class="dn">fell further</span> along the way.';
   $('rrViews').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === view));
   const a0 = heroRun(100, 0), since = a0 ? 'Since ' + a0.lab[1].slice(0, 4) : 'Since 2007', H = longHist();
   const wins = [...(H ? [-1] : []), ...HERO_WINS.filter(n => !n || (a0 && a0.N > n))];
