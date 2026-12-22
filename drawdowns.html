@@ -521,6 +521,13 @@ table.cmt { width: 100%; height: auto; }
   .status { font-size: .74rem; }
   .headline { font-size: clamp(1.55rem, 1.8vw + .35rem, 2.3rem); }
 }
+/* back to the page that opens every tool */
+.alltools{display:inline-flex;align-items:center;gap:.55rem;flex:none;margin-right:auto;padding:.6rem .95rem .6rem .85rem;border:1px solid rgba(220,188,124,.38);font:400 .92rem/1.1 Archivo,sans-serif;font-stretch:100%;letter-spacing:0;text-transform:none;white-space:nowrap;text-decoration:none;color:rgba(255,253,248,.84);transition:color .25s,border-color .25s}
+.alltools::before{content:"";width:.45rem;height:.45rem;border:solid #dcbc7c;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+.alltools:hover{color:#fffdf8;border-color:#dcbc7c}.alltools:focus-visible{outline:1px solid #dcbc7c;outline-offset:4px}
+body.presenting .alltools,body.present .alltools{display:none}@media print{.alltools{display:none!important}}
+@media screen and (max-width: 1880px) { .topbar { column-gap: 1.1rem; } }
+@media screen and (min-width: 1200px) and (max-width: 1350px) { .doors button, .doors a { padding-inline: .55rem !important; } }
 @media (prefers-reduced-motion: reduce) { .caption, .big .num { transition: none; } }
 @media print {
   @page { size: landscape; margin: 9mm; }
@@ -560,6 +567,7 @@ table.cmt { width: 100%; height: auto; }
     <svg id="seal" viewBox="-52 -52 104 104" aria-hidden="true"></svg>
     <span><b>A.A.I.</b> Research Intelligence</span><i>Market drawdowns</i>
   </a>
+  <a class="alltools" href="https://devanaire02.github.io/aai-research-intelligence/">All tools</a>
   <nav class="doors" id="doors" aria-label="Markets"></nav>
 </header>
 
