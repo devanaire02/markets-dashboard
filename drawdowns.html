@@ -577,11 +577,12 @@ body.presenting .alltools,body.present .alltools{display:none}@media print{.allt
 .aai-all:focus-visible,.aai-home:focus-visible{outline:1px solid #dcbc7c!important;outline-offset:4px!important}
 .aai-tool{flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0 0 0 calc(1.2*var(--hu))!important;padding:0 0 0 calc(1.1*var(--hu))!important;border:0!important;border-left:1px solid rgba(220,188,124,.45)!important;background:none!important;font:300 calc(1.25*var(--hu))/1.2 'Newsreader',Georgia,serif!important;font-style:normal!important;font-stretch:100%!important;letter-spacing:0!important;text-transform:none!important;color:#fffdf8!important;white-space:nowrap!important}
 }
-/* the tabs share the top row; the tool name shows when there is room for it */
+/* wide windows: the tabs share the top row with the tool name */
 @media screen{.aai-top{flex-wrap:nowrap!important;justify-content:flex-start!important}.aai-top .doors{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;padding-left:calc(1.5*var(--hu))}}
-@media screen and (max-width:1899px){.aai-top .aai-tool{display:none}}
-/* narrow windows: the tabs take a second row, lined up with the logo */
-@media screen and (max-width:1200px){.aai-top{height:auto!important;flex-wrap:wrap!important;row-gap:0!important}.aai-top .aai-home{height:calc(4.6*var(--hu))!important}.aai-top .doors{order:9;flex:1 0 100%;margin:0 0 0 calc(-.9*var(--hu));padding:0 0 calc(.45*var(--hu))}}
+/* 1700–1899px (his 1720 window) and narrow windows: the tabs take a second row, first tab under the seal, so the name shows */
+@media screen and (min-width:1700px) and (max-width:1899px),screen and (max-width:1200px){.aai-top{height:auto!important;flex-wrap:wrap!important;row-gap:0!important}.aai-top .aai-home{height:calc(4.6*var(--hu))!important}.aai-top .doors{order:9;flex:1 0 100%;margin:0 0 0 calc(-.6rem - 1px);padding:0 0 calc(.45*var(--hu))}.aai-top .doors .door{padding-left:.6rem!important;padding-right:.6rem!important}}
+/* 1201–1699px: one row, the tool name left out, so the chart keeps its height on short laptop screens */
+@media screen and (min-width:1201px) and (max-width:1699px){.aai-top .aai-tool{display:none}}
 /* end one header */
 </style>
 </head>
