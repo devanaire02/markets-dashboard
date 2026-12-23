@@ -132,7 +132,7 @@ svg text { font-family: var(--ui); fill: var(--muted); }
 .big { display: block; width: calc(100% + 1rem); text-align: left; border: 0; background: none; color: inherit; cursor: pointer; border-radius: .6rem; padding: .35rem .5rem; margin: -.35rem -.5rem; transition: background-color .25s ease; }
 .big:hover { background: rgba(255,255,255,.06); }
 .big .lbl { display: block; color: var(--side-muted); font-size: 1rem; margin: 0 0 .35rem; }
-.big .num { display: block; font-family: var(--display); font-weight: 300; line-height: .95; letter-spacing: -.03em; font-size: clamp(4.4rem, 6.2vw, 8.4rem); color: var(--pos-hi); transition: color .4s ease; }
+.big .num { display: block; white-space: nowrap; font-family: var(--display); font-weight: 300; line-height: .95; letter-spacing: -.03em; font-size: clamp(4.4rem, 6.2vw, 8.4rem); color: var(--pos-hi); transition: color .4s ease; }   /* fitBigNums() sets a smaller size only when a number would outgrow the panel */
 .big[data-sign="neg"] .num { color: var(--neg-hi); }
 .big[data-sign=""] .num { color: var(--side-ink); }
 .big .sub { display: block; margin-top: .6rem; font-size: .95rem; line-height: 1.45; opacity: .92; }
@@ -553,7 +553,7 @@ tr:hover td[data-c="rangePct"]:hover .rng i { --s: 1.3; background: var(--up); }
 #viewRR .mrow:hover, #viewRR .prow:hover { background: var(--gray-50); }
 #viewRR .mrow input, #viewRR .prow input { accent-color: var(--green-700); width: 14px; height: 14px; cursor: pointer; }
 #viewRR .m-pct { font-family: var(--font-mono); font-weight: 600; font-size: calc(12px * var(--rr-scale)); color: var(--gray-900); }
-#viewRR .m-name { font-size: calc(12px * var(--rr-scale)); color: var(--gray-700); display: flex; align-items: center; gap: 6px; min-width: 0; }
+#viewRR .m-name { font-size: calc(12px * var(--rr-scale)); color: var(--gray-700); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }   /* the full mix name always shows; its tag drops below when there is no room */
 #viewRR .m-name .badge { font-family: var(--font-mono); font-size: calc(9px * var(--rr-scale)); text-transform: uppercase; letter-spacing: 0.06em; padding: 1px 5px; border-radius: 3px; background: var(--green-50); color: var(--green-700); border: 1px solid var(--green-100); white-space: nowrap; }
 #viewRR .m-name .badge.fw { background: var(--gray-100); color: var(--gray-500); border-color: var(--gray-200); }
 #viewRR .alloc { display: flex; height: 7px; gap: 1px; border-radius: 2px; overflow: hidden; background: var(--white); }
@@ -3536,7 +3536,7 @@ function renderModelList() {
       <input type="checkbox" data-m="${m.pct}" ${on ? 'checked' : ''}>
       ${pieIcon(m, 14, !on)}
       <span class="m-pct">${m.pct}%</span>
-      <span class="m-name"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap${m.name ? '' : ';color:var(--gray-400)'}">${esc(m.name || '—')}</span>${m.fid ? '' : '<span class="badge fw" title="Same rules; bond and short-term weights interpolated">In between</span>'}</span>
+      <span class="m-name"><span style="white-space:nowrap${m.name ? '' : ';color:var(--gray-400)'}">${esc(m.name || '—')}</span>${m.fid ? '' : '<span class="badge fw" title="Same rules; bond and short-term weights interpolated">In between</span>'}</span>
       <span class="alloc">${bar}</span>
     </label>`;
   }).join('');
@@ -4284,6 +4284,26 @@ const viewFromHash = () => /risk/.test(location.hash) ? 'rr' : 'mk';
   window.addEventListener('online', () => checkFeed(true));
 })();
 
+</script>
+<script>
+// A big panel number never outgrows the panel: one that would is set just small enough to fit (any value, such as
+// +1,234.5%); numbers that fit keep the full size. Rechecked whenever a number changes or the panel is resized.
+function fitBigNums() {
+  for (const n of document.querySelectorAll('.big .num')) {
+    n.style.fontSize = '';
+    const box = n.closest('aside, .figs, .rr-figs') || n.parentElement, cs = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const r = document.createRange(); r.selectNodeContents(n); const w = r.getBoundingClientRect().width;
+    if (room > 0 && w > room - 1) n.style.fontSize = (parseFloat(getComputedStyle(n).fontSize) * (room - 1) / w * 0.98).toFixed(2) + 'px';
+  }
+}
+function watchBigNums() {
+  let t = 0; const soon = () => { cancelAnimationFrame(t); t = requestAnimationFrame(fitBigNums); };
+  const mo = new MutationObserver(soon), ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(soon) : null;
+  document.querySelectorAll('.big .num').forEach(n => { mo.observe(n, { childList: true, characterData: true, subtree: true }); ro && ro.observe(n.closest('aside, .figs, .rr-figs') || n.parentElement); });
+  addEventListener('resize', soon); document.fonts && document.fonts.ready.then(soon); soon();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchBigNums); else watchBigNums();
 </script>
 </body>
 </html>
