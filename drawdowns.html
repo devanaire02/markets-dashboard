@@ -559,15 +559,41 @@ body.presenting .alltools,body.present .alltools{display:none}@media print{.allt
   .foot { padding: .5rem 1.4rem; }
 }
 </style>
+<style>
+/* ── One A.A.I. header (the same block in every tool; the hub's css/site.css is the master) ──
+   Sized from its own unit, not this page's rem, so the seal, name and All tools button match the hub
+   at any window size: u = var(--hu). Screen only: print views keep their own rules. */
+@media screen{
+:root{--hu:clamp(13px,min(1vw,1.36vh),24px)}
+.aai-top{box-sizing:border-box!important;height:calc(4.6*var(--hu))!important;min-height:0!important;margin:0!important;padding:0 calc(3*var(--hu))!important;column-gap:0!important;align-items:center!important;background:#171717!important;border:0!important}
+.aai-home{display:flex!important;align-items:center!important;gap:calc(.9*var(--hu))!important;flex:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;font:400 calc(.82*var(--hu))/1.45 'Archivo',system-ui,sans-serif!important;font-stretch:122%!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#dcbc7c!important;white-space:nowrap!important;text-decoration:none!important;cursor:pointer!important}
+.aai-home .aai-wm{display:inline!important;font:inherit!important;font-stretch:inherit!important;letter-spacing:inherit!important;color:inherit!important;margin:0!important;padding:0!important}
+.aai-home b{font:inherit!important;font-stretch:inherit!important;font-weight:500!important;letter-spacing:inherit!important;color:#fffdf8!important}
+.aai-seal{display:block!important;width:calc(2.5*var(--hu))!important;height:calc(2.5*var(--hu))!important;flex:none!important;margin:0!important;overflow:visible!important}
+.aai-seal path{fill:none!important;stroke:#dcbc7c!important;stroke-width:.9!important;vector-effect:non-scaling-stroke!important}
+.aai-all{width:calc(6.1*var(--hu) + 2px)!important;justify-content:flex-start!important;align-items:center!important;gap:calc(.55*var(--hu))!important;flex:none!important;box-sizing:border-box!important;margin:0 0 0 calc(1.6*var(--hu))!important;padding:calc(.6*var(--hu)) calc(.95*var(--hu)) calc(.6*var(--hu)) calc(.85*var(--hu))!important;border:1px solid rgba(220,188,124,.38)!important;border-radius:0!important;background:none!important;font:400 calc(.92*var(--hu))/1.1 'Archivo',system-ui,sans-serif!important;font-stretch:100%!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap!important;text-decoration:none!important;color:rgba(255,253,248,.84)!important}
+.aai-all::before{content:""!important;flex:none!important;width:calc(.45*var(--hu))!important;height:calc(.45*var(--hu))!important;margin:0!important;border:solid #dcbc7c!important;border-width:0 0 1.5px 1.5px!important;transform:rotate(45deg)!important;rotate:none!important}
+.aai-all:hover{color:#fffdf8!important;border-color:#dcbc7c!important}
+.aai-all:focus-visible,.aai-home:focus-visible{outline:1px solid #dcbc7c!important;outline-offset:4px!important}
+.aai-tool{flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis;margin:0 0 0 calc(1.2*var(--hu))!important;padding:0 0 0 calc(1.1*var(--hu))!important;border:0!important;border-left:1px solid rgba(220,188,124,.45)!important;background:none!important;font:300 calc(1.25*var(--hu))/1.2 'Newsreader',Georgia,serif!important;font-style:normal!important;font-stretch:100%!important;letter-spacing:0!important;text-transform:none!important;color:#fffdf8!important;white-space:nowrap!important}
+}
+/* the tabs share the top row; the tool name shows when there is room for it */
+@media screen{.aai-top{flex-wrap:nowrap!important;justify-content:flex-start!important}.aai-top .doors{flex:none;flex-wrap:nowrap;margin:0 0 0 auto;padding-left:calc(1.5*var(--hu))}}
+@media screen and (max-width:1899px){.aai-top .aai-tool{display:none}}
+/* narrow windows: the tabs take a second row, lined up with the logo */
+@media screen and (max-width:1200px){.aai-top{height:auto!important;flex-wrap:wrap!important;row-gap:0!important}.aai-top .aai-home{height:calc(4.6*var(--hu))!important}.aai-top .doors{order:9;flex:1 0 100%;margin:0 0 0 calc(-.9*var(--hu));padding:0 0 calc(.45*var(--hu))}}
+/* end one header */
+</style>
 </head>
 <body>
 
-<header class="topbar">
-  <a class="brand" id="homeLink" href="#" aria-label="Back to the start">
-    <svg id="seal" viewBox="-52 -52 104 104" aria-hidden="true"></svg>
-    <span><b>A.A.I.</b> Research Intelligence</span><i>Market drawdowns</i>
+<header class="topbar aai-top">
+  <a class="brand aai-home" id="homeLink" href="#" aria-label="Back to the start">
+    <svg id="seal" class="aai-seal" viewBox="-52 -52 104 104" aria-hidden="true"></svg>
+    <span class="aai-wm"><b>A.A.I.</b> Research Intelligence</span>
   </a>
-  <a class="alltools" href="https://devanaire02.github.io/aai-research-intelligence/">All tools</a>
+  <a class="alltools aai-all" href="https://devanaire02.github.io/aai-research-intelligence/">All tools</a>
+  <span class="aai-tool">Market drawdowns</span>
   <nav class="doors" id="doors" aria-label="Markets"></nav>
 </header>
 
