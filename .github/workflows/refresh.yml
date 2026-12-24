@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 180      # the free data plan allows 50 requests an hour, so a big list can take a while
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main           # build from the newest main, not the commit that queued this run (a queued run could miss the run before it)
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -50,6 +52,24 @@ jobs:
           git config user.name "markets-dashboard-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for f in data.json drawdowns.json index.html; do [ -f "$f" ] && git add "$f"; done
-          git diff --cached --quiet || git commit -m "Data refresh $(date -u +%Y-%m-%d)"
-          git pull --rebase origin main
-          git push
+          if git diff --cached --quiet; then echo "Nothing new to save"; exit 0; fi
+          git commit -q -m "Data refresh $(date -u +%Y-%m-%d)"
+          # A price pull can take an hour, and a page edit pushed meanwhile touches index.html too.
+          # If main moved, keep the prices this run pulled, take the newest page and rebuild it
+          # from them (no second price pull), instead of failing on a merge conflict (Dec 23, 2026).
+          ours="$RUNNER_TEMP/this-run"; mkdir -p "$ours"
+          for f in data.json drawdowns.json; do git diff --quiet HEAD~1 HEAD -- "$f" || cp "$f" "$ours/"; done
+          for try in 1 2 3; do
+            if git pull --rebase origin main && git push; then exit 0; fi
+            echo "main moved while this run was building; rebuilding the page from the newest main (try $try)"
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            for f in "$ours"/*; do [ -f "$f" ] && cp "$f" .; done
+            python -u pipeline/build.py --page-only
+            for f in data.json drawdowns.json index.html; do [ -f "$f" ] && git add "$f"; done
+            if git diff --cached --quiet; then echo "Nothing new to save"; exit 0; fi
+            git commit -q -m "Data refresh $(date -u +%Y-%m-%d)"
+          done
+          echo "Could not save the new data after 3 tries"
+          exit 1
